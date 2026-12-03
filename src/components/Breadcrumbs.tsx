@@ -2,12 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Home } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 
 const routeNames: Record<string, string> = {
   products: "Products",
   about: "About",
   contact: "Contact",
+  cart: "Cart",
+  wishlist: "Wishlist",
+  privacy: "Privacy policy",
 };
 
 export default function Breadcrumbs() {
@@ -19,31 +22,39 @@ export default function Breadcrumbs() {
   const breadcrumbs = [
     { label: "Home", href: "/" },
     ...segments.map((segment, index) => ({
-      label: routeNames[segment] || segment.charAt(0).toUpperCase() + segment.slice(1),
+      label:
+        routeNames[segment] ||
+        segment.charAt(0).toUpperCase() + segment.slice(1),
       href: "/" + segments.slice(0, index + 1).join("/"),
     })),
   ];
 
   return (
-    <nav aria-label="Breadcrumb" className="py-4">
-      <ol className="flex items-center gap-2 text-sm">
+    <nav aria-label="Breadcrumb" className="py-1">
+      <ol className="flex items-center gap-2 text-xs text-[var(--ink-muted)]">
         {breadcrumbs.map((crumb, index) => {
           const isLast = index === breadcrumbs.length - 1;
           return (
             <li key={crumb.href} className="flex items-center gap-2">
               {index > 0 && (
-                <ChevronRight className="w-4 h-4 text-[#6B6B6B]" aria-hidden="true" />
+                <ChevronRight
+                  className="w-3.5 h-3.5 text-[var(--ink-muted)]"
+                  strokeWidth={1.5}
+                  aria-hidden="true"
+                />
               )}
               {isLast ? (
-                <span className="text-[#1A1A1A] font-medium" aria-current="page">
+                <span
+                  className="text-[var(--ink)] font-medium"
+                  aria-current="page"
+                >
                   {crumb.label}
                 </span>
               ) : (
                 <Link
                   href={crumb.href}
-                  className="text-[#6B6B6B] hover:text-[#C9A96E] transition-colors flex items-center gap-1"
+                  className="hover:text-[var(--ink)] transition-colors duration-150"
                 >
-                  {index === 0 && <Home className="w-4 h-4" aria-hidden="true" />}
                   {crumb.label}
                 </Link>
               )}

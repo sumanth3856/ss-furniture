@@ -1,7 +1,5 @@
 "use client";
 
-import { motion } from "framer-motion";
-
 interface SectionHeadingProps {
   eyebrow?: string;
   title: string;
@@ -13,29 +11,27 @@ export default function SectionHeading({
   eyebrow,
   title,
   subtitle,
-  centered = true,
+  centered = false,
 }: SectionHeadingProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.6 }}
-      className={`mb-8 ${centered ? "text-center" : "text-left"}`}
-    >
+    <div className={`mb-8 ${centered ? "text-center" : "text-left"}`}>
       {eyebrow && (
-        <span className="inline-block mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#C9A96E]">
+        <p className="mb-2 text-xs font-medium text-[var(--accent)]">
           {eyebrow}
-        </span>
+        </p>
       )}
-      <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl font-bold text-[#1A1A1A]">
+      <h2 className="font-serif text-2xl md:text-3xl font-medium text-[var(--ink)] leading-[1.15] tracking-[-0.015em]">
         {title}
       </h2>
       {subtitle && (
-        <p className="mt-2 text-sm md:text-base text-[#6B6B6B] max-w-2xl mx-auto">
+        <p
+          className={`mt-2 text-sm text-[var(--ink-secondary)] max-w-xl leading-relaxed ${
+            centered ? "mx-auto" : ""
+          }`}
+        >
           {subtitle}
         </p>
       )}
-    </motion.div>
+    </div>
   );
 }

@@ -1,34 +1,53 @@
 "use client";
 
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Search, X, ChevronLeft, ChevronRight, Grid3X3, Grid2X2, MessageCircle, ArrowUpDown, Check, Command, SlidersHorizontal, Zap, ArrowRight, RotateCcw, LayoutGrid, TrendingUp, ArrowDown, ArrowUp, DollarSign, Package, Sofa, Armchair, BedDouble, Lamp, Table2 } from "lucide-react";
+import Link from "next/link";
+import {
+  Search,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Grid3X3,
+  Grid2X2,
+  ArrowUpDown,
+  Check,
+  SlidersHorizontal,
+  ArrowRight,
+  RotateCcw,
+  LayoutGrid,
+  Package,
+  Sofa,
+  Armchair,
+  BedDouble,
+  Lamp,
+  Table2,
+} from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import { ProductCardSkeleton } from "@/components/Skeleton";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import QuickViewModal from "@/components/QuickViewModal";
-import { api, ProductsResponse } from "@/lib/api";
+import { ProductsResponse } from "@/lib/api";
 import { products as staticProducts, type Product } from "@/lib/data";
 
 type SortOption = "featured" | "price-low" | "price-high" | "name";
 type GridSize = 2 | 3 | 4;
 
 const categories = [
-  { id: "All", label: "All", icon: Package, color: "gray", bgActive: "bg-gray-900", textActive: "text-white", iconBg: "bg-gray-100", iconColor: "text-gray-600" },
-  { id: "Sofas", label: "Sofas", icon: Sofa, color: "amber", bgActive: "bg-amber-500", textActive: "text-white", iconBg: "bg-amber-100", iconColor: "text-amber-600" },
-  { id: "Tables", label: "Tables", icon: Table2, color: "emerald", bgActive: "bg-emerald-500", textActive: "text-white", iconBg: "bg-emerald-100", iconColor: "text-emerald-600" },
-  { id: "Chairs", label: "Chairs", icon: Armchair, color: "violet", bgActive: "bg-violet-500", textActive: "text-white", iconBg: "bg-violet-100", iconColor: "text-violet-600" },
-  { id: "Bedroom", label: "Bedroom", icon: BedDouble, color: "blue", bgActive: "bg-blue-500", textActive: "text-white", iconBg: "bg-blue-100", iconColor: "text-blue-600" },
-  { id: "Lighting", label: "Lighting", icon: Lamp, color: "yellow", bgActive: "bg-yellow-500", textActive: "text-gray-900", iconBg: "bg-yellow-100", iconColor: "text-yellow-600" },
+  { id: "All", label: "All", icon: Package },
+  { id: "Sofas", label: "Sofas", icon: Sofa },
+  { id: "Tables", label: "Tables", icon: Table2 },
+  { id: "Chairs", label: "Chairs", icon: Armchair },
+  { id: "Bedroom", label: "Bedroom", icon: BedDouble },
+  { id: "Lighting", label: "Lighting", icon: Lamp },
 ];
 
 const PRODUCTS_PER_PAGE = 12;
 
-const sortOptions = [
-  { value: "featured" as SortOption, label: "Featured", icon: TrendingUp },
-  { value: "price-low" as SortOption, label: "Price: Low to High", icon: ArrowDown },
-  { value: "price-high" as SortOption, label: "Price: High to Low", icon: ArrowUp },
-  { value: "name" as SortOption, label: "Name: A-Z", icon: DollarSign },
+const sortOptions: { value: SortOption; label: string }[] = [
+  { value: "featured", label: "Featured" },
+  { value: "price-low", label: "Price: Low to high" },
+  { value: "price-high", label: "Price: High to low" },
+  { value: "name", label: "Name: A–Z" },
 ];
 
 export default function ProductsPage() {
@@ -39,8 +58,6 @@ export default function ProductsPage() {
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("featured");
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 300000]);
-  const [, setMinPrice] = useState(0);
-  const [, setMaxPrice] = useState(300000);
   const [showFilters, setShowFilters] = useState(false);
   const [quickViewProduct, setQuickViewProduct] = useState<Product | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
@@ -50,19 +67,40 @@ export default function ProductsPage() {
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const sortRef = useRef<HTMLDivElement>(null);
-  const priceMinRef = useRef<HTMLInputElement>(null);
-  const priceMaxRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const catParam = params.get("category");
+    const searchParam = params.get("search");
+    if (catParam) {
+      const matched = categories.find(
+        (c) => c.id.toLowerCase() === catParam.toLowerCase()
+      );
+      if (matched) setSelectedCategory(matched.id);
+    }
+    if (searchParam) {
+      setSearchQuery(searchParam);
+      setDebouncedSearch(searchParam);
+    }
+  }, []);
 
   const fetchProducts = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await api.products.getAll({
-        category: selectedCategory,
-        search: debouncedSearch,
-        page: 1,
-        limit: 100,
-      });
-      setApiResponse(response);
+      const query = new URLSearchParams({ page: "1", limit: "100" });
+      if (selectedCategory !== "All") query.set("category", selectedCategory);
+      if (debouncedSearch) query.set("search", debouncedSearch);
+
+      const res = await fetch(`/api/products?${query.toString()}`);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const response: ProductsResponse = await res.json();
+      setApiResponse(
+        response.data && response.data.length > 0
+          ? response
+          : { data: staticProducts }
+      );
       setCurrentPage(1);
     } catch {
       setApiResponse({ data: staticProducts });
@@ -77,7 +115,7 @@ export default function ProductsPage() {
     }
     searchTimeoutRef.current = setTimeout(() => {
       setDebouncedSearch(searchQuery);
-    }, 300);
+    }, 250);
     return () => {
       if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
     };
@@ -85,7 +123,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
     fetchProducts();
-  }, [fetchProducts, selectedCategory, debouncedSearch, sortBy, priceRange]);
+  }, [fetchProducts]);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -99,7 +137,7 @@ export default function ProductsPage() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         searchInputRef.current?.focus();
       }
@@ -108,22 +146,33 @@ export default function ProductsPage() {
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  const allProducts = useMemo(() => apiResponse?.data || staticProducts, [apiResponse]);
+  const allProducts = useMemo(
+    () => apiResponse?.data || staticProducts,
+    [apiResponse]
+  );
 
   const filteredProducts = useMemo(() => {
     let filtered = allProducts.filter((product) => {
-      const matchesCategory = selectedCategory === "All" || product.category === selectedCategory;
-      const matchesSearch = debouncedSearch === "" || 
+      const matchesCategory =
+        selectedCategory === "All" || product.category === selectedCategory;
+      const matchesSearch =
+        debouncedSearch === "" ||
         product.name.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
-        product.description?.toLowerCase().includes(debouncedSearch.toLowerCase()) ||
+        product.description
+          ?.toLowerCase()
+          .includes(debouncedSearch.toLowerCase()) ||
         product.category.toLowerCase().includes(debouncedSearch.toLowerCase());
-      const matchesPrice = product.price >= priceRange[0] && product.price <= priceRange[1];
+      const matchesPrice =
+        product.price >= priceRange[0] && product.price <= priceRange[1];
       return matchesCategory && matchesSearch && matchesPrice;
     });
 
-    if (sortBy === "price-low") filtered = [...filtered].sort((a, b) => a.price - b.price);
-    else if (sortBy === "price-high") filtered = [...filtered].sort((a, b) => b.price - a.price);
-    else if (sortBy === "name") filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    if (sortBy === "price-low")
+      filtered = [...filtered].sort((a, b) => a.price - b.price);
+    else if (sortBy === "price-high")
+      filtered = [...filtered].sort((a, b) => b.price - a.price);
+    else if (sortBy === "name")
+      filtered = [...filtered].sort((a, b) => a.name.localeCompare(b.name));
 
     return filtered;
   }, [allProducts, selectedCategory, debouncedSearch, sortBy, priceRange]);
@@ -140,19 +189,25 @@ export default function ProductsPage() {
     setDebouncedSearch("");
     setSortBy("featured");
     setPriceRange([0, 300000]);
-    setMinPrice(0);
-    setMaxPrice(300000);
     setCurrentPage(1);
   }, []);
 
-  const goToPage = useCallback((page: number) => {
-    if (page >= 1 && page <= totalPages) {
-      setCurrentPage(page);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-  }, [totalPages]);
+  const goToPage = useCallback(
+    (page: number) => {
+      if (page >= 1 && page <= totalPages) {
+        setCurrentPage(page);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [totalPages]
+  );
 
-  const hasActiveFilters = selectedCategory !== "All" || debouncedSearch !== "" || sortBy !== "featured" || priceRange[0] > 0 || priceRange[1] < 300000;
+  const hasActiveFilters =
+    selectedCategory !== "All" ||
+    debouncedSearch !== "" ||
+    sortBy !== "featured" ||
+    priceRange[0] > 0 ||
+    priceRange[1] < 300000;
 
   const activeFilterCount = useMemo(() => {
     let count = 0;
@@ -162,94 +217,118 @@ export default function ProductsPage() {
     return count;
   }, [selectedCategory, debouncedSearch, priceRange]);
 
-  const gridColsClass = gridSize === 2 ? "grid-cols-1 sm:grid-cols-2" : gridSize === 3 ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3" : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+  const gridColsClass =
+    gridSize === 2
+      ? "grid-cols-1 sm:grid-cols-2"
+      : gridSize === 3
+        ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+        : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
-  const popularSearches = ["Sofas", "Dining Table", "Office Chair", "Bed Frame", "Floor Lamp"];
+  const popularSearches = [
+    "Sofas",
+    "Dining Table",
+    "Office Chair",
+    "Bed Frame",
+    "Floor Lamp",
+  ];
 
-  const currentSortOption = sortOptions.find(o => o.value === sortBy);
+  const currentSortOption = sortOptions.find((o) => o.value === sortBy);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100">
+    <div className="min-h-screen bg-[var(--bg)]">
       {/* HEADER */}
-      <section className="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 py-4">
+      <section className="bg-[var(--surface)] border-b border-[var(--border)]">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-8 py-4">
           <Breadcrumbs />
+          <div className="pt-4 pb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h1 className="font-serif text-3xl sm:text-4xl font-medium text-[var(--ink)] leading-[1.1]">
+                Catalog
+              </h1>
+              <p className="text-sm text-[var(--ink-secondary)] mt-1">
+                Sofas, tables, seating, bedroom pieces, and lighting.
+              </p>
+            </div>
+            {!isLoading && (
+              <p className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
+                {filteredProducts.length}{" "}
+                {filteredProducts.length === 1 ? "piece" : "pieces"}
+              </p>
+            )}
+          </div>
         </div>
       </section>
 
-      {/* SEARCH & FILTERS */}
-      <section className="py-6 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
+      {/* SEARCH & CONTROLS */}
+      <section className="py-6 px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto space-y-5">
           {/* Search Bar */}
-          <div className="mb-8">
-            <div className="relative">
-              <div className={`
-                relative flex items-center bg-white rounded-2xl
-                border-2 transition-all duration-300 overflow-hidden
-                ${searchFocused ? 'border-gray-900 shadow-xl shadow-gray-900/10' : 'border-gray-100 hover:border-gray-200'}
-              `}>
-                <div className="pl-5 pr-3 py-4 flex items-center">
-                  <Search className={`w-5 h-5 transition-colors ${searchFocused ? 'text-gray-900' : 'text-gray-400'}`} />
-                </div>
-                
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  placeholder="Search furniture, sofas, tables..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  onFocus={() => setSearchFocused(true)}
-                  onBlur={() => setTimeout(() => setSearchFocused(false), 200)}
-                  className="flex-1 py-4 pr-4 bg-transparent focus:outline-none text-gray-900 placeholder:text-gray-400"
-                />
-                
-                {searchQuery && (
-                  <button
-                    onClick={() => { setSearchQuery(""); searchInputRef.current?.focus(); }}
-                    className="mr-3 p-1.5 rounded-full bg-gray-100 hover:bg-gray-200 transition-colors"
-                  >
-                    <X className="w-4 h-4 text-gray-500" />
-                  </button>
-                )}
-                
-                <div className="hidden sm:flex items-center mr-4 pl-4 border-l border-gray-100">
-                  <kbd className="px-2.5 py-1.5 text-xs font-medium text-gray-400 bg-gray-50 rounded-lg border border-gray-200 flex items-center gap-1">
-                    <Command className="w-3 h-3" /> K
-                  </kbd>
+          <div className="relative">
+            <div
+              className={`relative flex items-center bg-[var(--surface)] rounded-xl border transition-colors duration-150 ${
+                searchFocused
+                  ? "border-[var(--ink)]"
+                  : "border-[var(--border-strong)]"
+              }`}
+            >
+              <Search
+                className="ml-4 w-4 h-4 text-[var(--ink-muted)] shrink-0"
+                strokeWidth={1.5}
+              />
+              <input
+                ref={searchInputRef}
+                type="text"
+                placeholder="Search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onFocus={() => setSearchFocused(true)}
+                onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+                className="flex-1 h-11 px-3 bg-transparent focus:outline-none focus-visible:outline-none text-sm text-[var(--ink)] placeholder:text-[var(--ink-muted)]"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => {
+                    setSearchQuery("");
+                    searchInputRef.current?.focus();
+                  }}
+                  className="mr-2 p-1.5 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)] transition-colors duration-150"
+                  aria-label="Clear search"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.5} />
+                </button>
+              )}
+              <div className="hidden sm:flex items-center mr-3 pl-3 border-l border-[var(--border)]">
+                <kbd className="px-2 py-1 font-mono text-[11px] text-[var(--ink-muted)] bg-[var(--surface-raised)] rounded border border-[var(--border)]">
+                  Ctrl K
+                </kbd>
+              </div>
+            </div>
+
+            {searchFocused && !searchQuery && (
+              <div className="absolute top-full left-0 right-0 mt-2 bg-[var(--surface)] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.06)] border border-[var(--border-strong)] z-50 p-4">
+                <p className="text-xs text-[var(--ink-muted)] mb-2.5">
+                  Popular searches
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  {popularSearches.map((term) => (
+                    <button
+                      key={term}
+                      onClick={() => {
+                        setSearchQuery(term);
+                        searchInputRef.current?.blur();
+                      }}
+                      className="h-8 px-3 text-xs font-medium text-[var(--ink-secondary)] bg-[var(--surface-raised)] hover:text-[var(--ink)] rounded-lg transition-colors duration-150"
+                    >
+                      {term}
+                    </button>
+                  ))}
                 </div>
               </div>
-
-              <AnimatePresence>
-                {searchFocused && !searchQuery && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="absolute top-full left-0 right-0 mt-2 bg-white rounded-2xl shadow-xl border border-gray-100 z-50 overflow-hidden"
-                  >
-                    <div className="p-4">
-                      <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Popular Searches</p>
-                      <div className="flex flex-wrap gap-2">
-                        {popularSearches.map((term) => (
-                          <button
-                            key={term}
-                            onClick={() => { setSearchQuery(term); searchInputRef.current?.blur(); }}
-                            className="flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 bg-gray-50 hover:bg-gray-100 rounded-xl transition-colors"
-                          >
-                            <Zap className="w-3 h-3 text-gray-400" /> {term}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
+            )}
           </div>
 
-          {/* Controls Row */}
-          <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between mb-6">
-            {/* Categories */}
+          {/* Categories & Actions */}
+          <div className="flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between">
             <div className="flex flex-wrap gap-2">
               {categories.map((category) => {
                 const isActive = selectedCategory === category.id;
@@ -258,398 +337,279 @@ export default function ProductsPage() {
                   <button
                     key={category.id}
                     onClick={() => setSelectedCategory(category.id)}
-                    className={`group relative flex items-center gap-2.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
+                    className={`h-9 px-3.5 inline-flex items-center gap-2 rounded-lg text-sm border transition-colors duration-150 ${
                       isActive
-                        ? `${category.bgActive} ${category.textActive} shadow-lg`
-                        : 'bg-white text-gray-600 border border-gray-200 hover:border-gray-300 hover:shadow-md hover:bg-gray-50'
+                        ? "bg-[var(--ink)] text-[var(--surface)] border-[var(--ink)] font-medium"
+                        : "bg-[var(--surface)] text-[var(--ink-secondary)] border-[var(--border)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
                     }`}
                   >
-                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center transition-all duration-300 ${
-                      isActive 
-                        ? 'bg-white/20' 
-                        : `${category.iconBg}`
-                    }`}>
-                      <Icon className={`w-4 h-4 transition-colors duration-300 ${
-                        isActive ? 'text-white' : category.iconColor
-                      }`} />
-                    </div>
-                    <span className="font-semibold">{category.label}</span>
-                    {isActive && (
-                      <motion.div
-                        layoutId="categoryIndicator"
-                        className="absolute inset-0 rounded-xl -z-10"
-                        transition={{ type: "spring", stiffness: 500, damping: 30 }}
-                      />
-                    )}
+                    <Icon className="w-4 h-4" strokeWidth={1.5} />
+                    <span>{category.label}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Actions */}
-            <div className="flex items-center gap-3 relative z-[60]">
+            <div className="flex items-center gap-2 relative z-30">
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className={`h-9 px-3.5 inline-flex items-center gap-2 rounded-lg border text-sm transition-colors duration-150 ${
+                  showFilters || priceRange[0] > 0 || priceRange[1] < 300000
+                    ? "bg-[var(--ink)] text-[var(--surface)] border-[var(--ink)] font-medium"
+                    : "bg-[var(--surface)] border-[var(--border-strong)] text-[var(--ink)] hover:bg-[var(--surface-raised)]"
+                }`}
+              >
+                <SlidersHorizontal className="w-4 h-4" strokeWidth={1.5} />
+                <span>Price</span>
+                {activeFilterCount > 0 && (
+                  <span className="font-mono text-xs tabular-nums opacity-80">
+                    ({activeFilterCount})
+                  </span>
+                )}
+              </button>
+
               {/* Sort Dropdown */}
               <div className="relative" ref={sortRef}>
                 <button
                   onClick={() => setShowSortDropdown(!showSortDropdown)}
-                  className={`flex items-center gap-2 px-4 py-2.5 rounded-xl border transition-all text-sm font-medium ${
-                    showSortDropdown || sortBy !== "featured"
-                      ? 'bg-gray-900 text-white border-gray-900 shadow-lg shadow-gray-900/20'
-                      : 'bg-white text-gray-700 border-gray-200 hover:border-gray-900'
-                  }`}
+                  className="h-9 px-3.5 inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-raised)] transition-colors duration-150"
                 >
-                  {currentSortOption && <currentSortOption.icon className="w-4 h-4" />}
-                  <span className="hidden sm:inline">{currentSortOption?.label}</span>
-                  <ArrowUpDown className="w-4 h-4 opacity-50" />
+                  <ArrowUpDown
+                    className="w-4 h-4 text-[var(--ink-muted)]"
+                    strokeWidth={1.5}
+                  />
+                  <span>{currentSortOption?.label}</span>
                 </button>
-                
-                <AnimatePresence>
-                  {showSortDropdown && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute top-full right-0 mt-2 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden"
-                      style={{ zIndex: 9999 }}
-                    >
-                      <div className="p-2">
-                        <p className="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">Sort By</p>
-                        {sortOptions.map((option) => {
-                          const Icon = option.icon;
-                          return (
-                            <button
-                              key={option.value}
-                              onClick={() => { setSortBy(option.value); setShowSortDropdown(false); }}
-                              className={`w-full flex items-center gap-3 px-3 py-3 rounded-xl text-left transition-all ${
-                                sortBy === option.value 
-                                  ? 'bg-gray-900 text-white' 
-                                  : 'text-gray-700 hover:bg-gray-50'
-                              }`}
-                            >
-                              <Icon className={`w-5 h-5 ${sortBy === option.value ? 'text-white' : 'text-gray-400'}`} />
-                              <span className="text-sm font-medium flex-1">{option.label}</span>
-                              {sortBy === option.value && <Check className="w-4 h-4" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+
+                {showSortDropdown && (
+                  <div className="absolute top-full right-0 mt-2 w-56 bg-[var(--surface)] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] border border-[var(--border-strong)] p-1.5 z-50">
+                    {sortOptions.map((option) => (
+                      <button
+                        key={option.value}
+                        onClick={() => {
+                          setSortBy(option.value);
+                          setShowSortDropdown(false);
+                        }}
+                        className={`w-full h-9 px-3 rounded-lg text-left text-sm flex items-center justify-between transition-colors duration-150 ${
+                          sortBy === option.value
+                            ? "bg-[var(--surface-raised)] text-[var(--ink)] font-medium"
+                            : "text-[var(--ink-secondary)] hover:bg-[var(--surface-raised)]/60 hover:text-[var(--ink)]"
+                        }`}
+                      >
+                        <span>{option.label}</span>
+                        {sortBy === option.value && (
+                          <Check className="w-4 h-4" strokeWidth={1.5} />
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               {/* Grid Size Toggle */}
-              <div className="hidden lg:flex items-center gap-1 p-1.5 bg-white rounded-xl border border-gray-200 shadow-sm">
+              <div className="hidden lg:flex items-center gap-1 p-1 bg-[var(--surface)] rounded-lg border border-[var(--border)]">
                 {([2, 3, 4] as GridSize[]).map((size) => {
-                  const Icon = size === 2 ? Grid2X2 : size === 3 ? Grid3X3 : LayoutGrid;
+                  const Icon =
+                    size === 2 ? Grid2X2 : size === 3 ? Grid3X3 : LayoutGrid;
                   return (
                     <button
                       key={size}
                       onClick={() => setGridSize(size)}
-                      className={`p-2.5 rounded-lg transition-all duration-200 ${
-                        gridSize === size 
-                          ? 'bg-gray-900 text-white shadow-md' 
-                          : 'text-gray-400 hover:text-gray-900 hover:bg-gray-50'
+                      aria-label={`${size} columns`}
+                      className={`h-7 w-7 inline-flex items-center justify-center rounded-md transition-colors duration-150 ${
+                        gridSize === size
+                          ? "bg-[var(--ink)] text-[var(--surface)]"
+                          : "text-[var(--ink-muted)] hover:text-[var(--ink)]"
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
+                      <Icon className="w-4 h-4" strokeWidth={1.5} />
                     </button>
                   );
                 })}
               </div>
-
-              {/* Filter Toggle (Mobile) */}
-              <button
-                onClick={() => setShowFilters(!showFilters)}
-                className={`lg:hidden flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all text-sm font-medium ${
-                  showFilters || activeFilterCount > 0 
-                    ? 'bg-gray-900 text-white' 
-                    : 'bg-white border border-gray-200 text-gray-700'
-                }`}
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-                <span>Filters</span>
-                {activeFilterCount > 0 && (
-                  <motion.span
-                    initial={{ scale: 0 }}
-                    animate={{ scale: 1 }}
-                    className="w-5 h-5 bg-white text-gray-900 text-xs font-bold rounded-full flex items-center justify-center"
-                  >
-                    {activeFilterCount}
-                  </motion.span>
-                )}
-              </button>
             </div>
           </div>
 
-          {/* Mobile Filters Panel */}
-          <AnimatePresence>
-            {showFilters && (
-              <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="lg:hidden overflow-hidden mb-6"
-              >
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-lg p-6 space-y-6">
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <p className="text-sm font-semibold text-gray-900 uppercase tracking-wider">Price Range</p>
-                      <button
-                        onClick={() => { setMinPrice(0); setMaxPrice(300000); setPriceRange([0, 300000]); }}
-                        className="text-xs text-gray-500 hover:text-gray-900 transition-colors"
-                      >
-                        Reset
-                      </button>
-                    </div>
-                    
-                    <div className="relative h-2 bg-gray-100 rounded-full mb-4">
-                      <motion.div
-                        className="absolute h-full bg-gray-900 rounded-full"
-                        style={{
-                          left: `${(priceRange[0] / 300000) * 100}%`,
-                          right: `${100 - (priceRange[1] / 300000) * 100}%`,
-                        }}
-                      />
-                      <input
-                        type="range"
-                        ref={priceMinRef}
-                        min="0"
-                        max="300000"
-                        step="5000"
-                        value={priceRange[0]}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          if (val < priceRange[1]) {
-                            setPriceRange([val, priceRange[1]]);
-                            setMinPrice(val);
-                          }
-                        }}
-                        className="absolute top-0 left-0 w-full h-2 opacity-0 cursor-pointer"
-                      />
-                      <input
-                        type="range"
-                        ref={priceMaxRef}
-                        min="0"
-                        max="300000"
-                        step="5000"
-                        value={priceRange[1]}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          if (val > priceRange[0]) {
-                            setPriceRange([priceRange[0], val]);
-                            setMaxPrice(val);
-                          }
-                        }}
-                        className="absolute top-0 left-0 w-full h-2 opacity-0 cursor-pointer"
-                      />
-                      <div
-                        className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white border-2 border-gray-900 rounded-full shadow-lg cursor-pointer"
-                        style={{ left: `calc(${(priceRange[0] / 300000) * 100}% - 10px)` }}
-                      />
-                      <div
-                        className="absolute top-1/2 -translate-y-1/2 w-5 h-5 bg-white border-2 border-gray-900 rounded-full shadow-lg cursor-pointer"
-                        style={{ left: `calc(${(priceRange[1] / 300000) * 100}% - 10px)` }}
-                      />
-                    </div>
-                    
-                    <div className="flex justify-between text-sm">
-                      <div className="px-3 py-1.5 bg-gray-50 rounded-lg">
-                        <span className="text-gray-400 text-xs">Min</span>
-                        <p className="font-semibold text-gray-900">₹{priceRange[0].toLocaleString("en-IN")}</p>
-                      </div>
-                      <div className="px-3 py-1.5 bg-gray-50 rounded-lg">
-                        <span className="text-gray-400 text-xs">Max</span>
-                        <p className="font-semibold text-gray-900">₹{priceRange[1].toLocaleString("en-IN")}</p>
-                      </div>
-                    </div>
-                  </div>
-                  
-                  {hasActiveFilters && (
-                    <button onClick={clearFilters} className="w-full flex items-center justify-center gap-2 py-3 bg-gray-100 hover:bg-gray-200 rounded-xl text-sm font-medium text-gray-700 transition-colors">
-                      <RotateCcw className="w-4 h-4" /> Clear All Filters
-                    </button>
-                  )}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* Price Filter Panel */}
+          {showFilters && (
+            <div className="bg-[var(--surface)] rounded-xl border border-[var(--border-strong)] p-5 space-y-4">
+              <div className="flex items-center justify-between">
+                <p className="text-sm font-medium text-[var(--ink)]">
+                  Price range
+                </p>
+                <button
+                  onClick={() => setPriceRange([0, 300000])}
+                  className="text-xs text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors duration-150"
+                >
+                  Reset
+                </button>
+              </div>
 
-          {/* Active Filters Pills */}
-          <AnimatePresence>
-            {hasActiveFilters && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="flex flex-wrap items-center gap-2 mb-4"
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="min-price"
+                    className="block text-xs text-[var(--ink-muted)] mb-1.5"
+                  >
+                    Minimum (₹)
+                  </label>
+                  <input
+                    id="min-price"
+                    type="range"
+                    min="0"
+                    max="300000"
+                    step="5000"
+                    value={priceRange[0]}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (val < priceRange[1]) {
+                        setPriceRange([val, priceRange[1]]);
+                      }
+                    }}
+                    className="w-full accent-[var(--ink)]"
+                  />
+                  <p className="font-mono text-sm font-medium text-[var(--ink)] tabular-nums mt-1">
+                    ₹{priceRange[0].toLocaleString("en-IN")}
+                  </p>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="max-price"
+                    className="block text-xs text-[var(--ink-muted)] mb-1.5"
+                  >
+                    Maximum (₹)
+                  </label>
+                  <input
+                    id="max-price"
+                    type="range"
+                    min="0"
+                    max="300000"
+                    step="5000"
+                    value={priceRange[1]}
+                    onChange={(e) => {
+                      const val = Number(e.target.value);
+                      if (val > priceRange[0]) {
+                        setPriceRange([priceRange[0], val]);
+                      }
+                    }}
+                    className="w-full accent-[var(--ink)]"
+                  />
+                  <p className="font-mono text-sm font-medium text-[var(--ink)] tabular-nums mt-1">
+                    ₹{priceRange[1].toLocaleString("en-IN")}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Active Filters */}
+          {hasActiveFilters && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs text-[var(--ink-muted)]">Filters:</span>
+              {selectedCategory !== "All" && (
+                <button
+                  onClick={() => setSelectedCategory("All")}
+                  className="h-7 px-2.5 inline-flex items-center gap-1.5 bg-[var(--surface-raised)] border border-[var(--border)] text-[var(--ink)] text-xs font-medium rounded-md hover:border-[var(--border-strong)] transition-colors duration-150"
+                >
+                  {selectedCategory}
+                  <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </button>
+              )}
+              {debouncedSearch && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="h-7 px-2.5 inline-flex items-center gap-1.5 bg-[var(--surface-raised)] border border-[var(--border)] text-[var(--ink)] text-xs font-medium rounded-md hover:border-[var(--border-strong)] transition-colors duration-150"
+                >
+                  {debouncedSearch}
+                  <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </button>
+              )}
+              {(priceRange[0] > 0 || priceRange[1] < 300000) && (
+                <button
+                  onClick={() => setPriceRange([0, 300000])}
+                  className="h-7 px-2.5 inline-flex items-center gap-1.5 bg-[var(--surface-raised)] border border-[var(--border)] text-[var(--ink)] font-mono text-xs tabular-nums rounded-md hover:border-[var(--border-strong)] transition-colors duration-150"
+                >
+                  ₹{priceRange[0].toLocaleString("en-IN")} – ₹
+                  {priceRange[1].toLocaleString("en-IN")}
+                  <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </button>
+              )}
+              <button
+                onClick={clearFilters}
+                className="text-xs text-[var(--ink-secondary)] hover:text-[var(--ink)] underline underline-offset-4 ml-1"
               >
-                <span className="text-sm text-gray-400 font-medium">Active Filters:</span>
-                {selectedCategory !== "All" && (
-                  <motion.button
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.8, opacity: 0 }}
-                    onClick={() => setSelectedCategory("All")}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
-                  >
-                    {selectedCategory} <X className="w-3 h-3" />
-                  </motion.button>
-                )}
-                {debouncedSearch && (
-                  <motion.button
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.8, opacity: 0 }}
-                    onClick={() => setSearchQuery("")}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
-                  >
-                    &quot;{debouncedSearch}&quot; <X className="w-3 h-3" />
-                  </motion.button>
-                )}
-                {(priceRange[0] > 0 || priceRange[1] < 300000) && (
-                  <motion.button
-                    initial={{ scale: 0.8, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.8, opacity: 0 }}
-                    onClick={() => { setPriceRange([0, 300000]); setMinPrice(0); setMaxPrice(300000); }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
-                  >
-                    ₹{priceRange[0].toLocaleString("en-IN")} - ₹{priceRange[1].toLocaleString("en-IN")} <X className="w-3 h-3" />
-                  </motion.button>
-                )}
-                <button onClick={clearFilters} className="text-sm text-gray-500 hover:text-gray-900 underline transition-colors ml-2">Clear all</button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                Clear all
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
       {/* PRODUCTS GRID */}
-      <section className="pb-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          {/* Results Count */}
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              {isLoading ? (
-                <div className="flex items-center gap-3">
-                  <div className="w-3 h-3 bg-gray-900 rounded-full animate-pulse" />
-                  <span className="text-sm text-gray-500">Loading products...</span>
-                </div>
-              ) : (
-                <p className="text-sm text-gray-500">
-                  Showing <span className="font-semibold text-gray-900">{paginatedProducts.length}</span> of <span className="font-semibold text-gray-900">{filteredProducts.length}</span> products
-                  {selectedCategory !== "All" && <span className="text-gray-900 ml-1">in <span className="font-medium">{selectedCategory}</span></span>}
-                </p>
-              )}
+      <section className="pb-16 px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto">
+          {isLoading ? (
+            <div className={`grid ${gridColsClass} gap-6`}>
+              {[...Array(6)].map((_, i) => (
+                <ProductCardSkeleton key={i} />
+              ))}
             </div>
-            <div className="flex items-center gap-2 text-sm text-gray-500">
-              <span>Sort:</span>
+          ) : paginatedProducts.length > 0 ? (
+            <div className={`grid ${gridColsClass} gap-6`}>
+              {paginatedProducts.map((product, index) => (
+                <div
+                  key={product.id}
+                  onDoubleClick={() => setQuickViewProduct(product)}
+                >
+                  <ProductCard product={product} index={index} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-[var(--surface)] rounded-2xl border border-[var(--border)] text-center py-16 px-6">
+              <Search
+                className="w-6 h-6 text-[var(--ink-muted)] mx-auto mb-3"
+                strokeWidth={1.5}
+              />
+              <h3 className="text-lg font-medium text-[var(--ink)] mb-1">
+                No pieces match your filters
+              </h3>
+              <p className="text-sm text-[var(--ink-secondary)] max-w-md mx-auto mb-6">
+                Try clearing a filter or broadening your price range.
+              </p>
               <button
-                onClick={() => setShowSortDropdown(true)}
-                className="font-medium text-gray-900 hover:text-gray-600 transition-colors"
+                onClick={clearFilters}
+                className="h-10 px-4 inline-flex items-center gap-2 bg-[var(--ink)] text-[var(--surface)] text-sm font-medium rounded-lg hover:bg-[var(--ink)]/90 transition-colors duration-150"
               >
-                {currentSortOption?.label}
+                <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+                Reset filters
               </button>
             </div>
-          </div>
-
-          {/* Products */}
-          <AnimatePresence mode="wait">
-            {isLoading ? (
-              <motion.div
-                key="loading"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className={`grid ${gridColsClass} gap-4 md:gap-6`}
-              >
-                {[...Array(8)].map((_, i) => (
-                  <motion.div key={i} initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
-                    <ProductCardSkeleton />
-                  </motion.div>
-                ))}
-              </motion.div>
-            ) : paginatedProducts.length > 0 ? (
-              <motion.div
-                key="products"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className={`grid ${gridColsClass} gap-4 md:gap-6`}
-              >
-                {paginatedProducts.map((product, index) => (
-                  <motion.div
-                    key={product.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.05 }}
-                    onDoubleClick={() => setQuickViewProduct(product)}
-                    className="cursor-pointer"
-                  >
-                    <ProductCard product={product} index={index} />
-                  </motion.div>
-                ))}
-              </motion.div>
-            ) : (
-              <motion.div
-                key="empty"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0 }}
-                className="text-center py-20"
-              >
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 200 }}
-                  className="w-20 h-20 mx-auto mb-6 rounded-full bg-gray-100 flex items-center justify-center"
-                >
-                  <Search className="w-8 h-8 text-gray-400" />
-                </motion.div>
-                <h3 className="text-xl font-bold text-gray-900 mb-2">No products found</h3>
-                <p className="text-gray-500 max-w-md mx-auto mb-6">We could not find any products matching your filters.</p>
-                <button onClick={clearFilters} className="px-6 py-3 bg-gray-900 text-white font-medium rounded-xl hover:bg-gray-800 transition-colors">
-                  Clear Filters
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          )}
 
           {/* Pagination */}
           {totalPages > 1 && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="flex items-center justify-center gap-1 mt-10"
-            >
-              <button onClick={() => goToPage(currentPage - 1)} disabled={currentPage === 1} className="p-3 rounded-xl border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-                <ChevronLeft className="w-5 h-5 text-gray-600" />
+            <div className="flex items-center justify-center gap-1.5 mt-10">
+              <button
+                onClick={() => goToPage(currentPage - 1)}
+                disabled={currentPage === 1}
+                className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-raised)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
+                aria-label="Previous page"
+              >
+                <ChevronLeft className="w-4 h-4" strokeWidth={1.5} />
               </button>
 
-              {currentPage > 3 && (
-                <>
-                  <button onClick={() => goToPage(1)} className="w-10 h-10 rounded-xl text-sm font-medium border border-gray-200 hover:bg-gray-50 transition-colors">1</button>
-                  {currentPage > 4 && <span className="px-1 text-gray-400">...</span>}
-                </>
-              )}
-
-              {[...Array(Math.min(totalPages, 5))].map((_, i) => {
-                let pageNum;
-                if (totalPages <= 5) pageNum = i + 1;
-                else if (currentPage <= 3) pageNum = i + 1;
-                else if (currentPage >= totalPages - 2) pageNum = totalPages - 4 + i;
-                else pageNum = currentPage - 2 + i;
-                
+              {[...Array(totalPages)].map((_, i) => {
+                const pageNum = i + 1;
                 return (
                   <button
-                    key={i}
+                    key={pageNum}
                     onClick={() => goToPage(pageNum)}
-                    className={`w-10 h-10 rounded-xl text-sm font-medium transition-colors ${
-                      currentPage === pageNum 
-                        ? 'bg-gray-900 text-white shadow-lg' 
-                        : 'border border-gray-200 hover:bg-gray-50'
+                    className={`h-9 w-9 rounded-lg font-mono text-xs tabular-nums transition-colors duration-150 ${
+                      currentPage === pageNum
+                        ? "bg-[var(--ink)] text-[var(--surface)] font-medium"
+                        : "border border-[var(--border)] bg-[var(--surface)] text-[var(--ink-secondary)] hover:border-[var(--border-strong)]"
                     }`}
                   >
                     {pageNum}
@@ -657,50 +617,44 @@ export default function ProductsPage() {
                 );
               })}
 
-              {currentPage < totalPages - 2 && (
-                <>
-                  {currentPage < totalPages - 3 && <span className="px-1 text-gray-400">...</span>}
-                  <button onClick={() => goToPage(totalPages)} className="w-10 h-10 rounded-xl text-sm font-medium border border-gray-200 hover:bg-gray-50 transition-colors">{totalPages}</button>
-                </>
-              )}
-
-              <button onClick={() => goToPage(currentPage + 1)} disabled={currentPage === totalPages} className="p-3 rounded-xl border border-gray-200 hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors">
-                <ChevronRight className="w-5 h-5 text-gray-600" />
+              <button
+                onClick={() => goToPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+                className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-raised)] disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
+                aria-label="Next page"
+              >
+                <ChevronRight className="w-4 h-4" strokeWidth={1.5} />
               </button>
-            </motion.div>
+            </div>
           )}
         </div>
       </section>
 
-      {/* CTA SECTION */}
-      <section className="py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800">
-        <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-          >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 backdrop-blur rounded-full mb-4">
-              <MessageCircle className="w-4 h-4 text-white" />
-              <span className="text-sm font-semibold text-white">Need Help?</span>
-            </div>
-
-            <h2 className="text-2xl lg:text-3xl font-bold text-white mb-3">
-              Cannot Decide?
+      {/* CONSULTATION BAND */}
+      <section className="py-12 px-6 lg:px-8 bg-[var(--surface-dark)] text-[var(--ink-on-dark)] border-t border-[var(--border-dark)]">
+        <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div>
+            <h2 className="font-serif text-2xl font-medium text-[var(--ink-on-dark)] mb-1">
+              Need custom dimensions or upholstery swatches
             </h2>
-
-            <p className="text-gray-400 mb-6 max-w-xl mx-auto">
-              Our design consultants are here to help you find the perfect pieces.
+            <p className="text-sm text-[var(--ink-on-dark-muted)]">
+              Speak with a consultant at our Vijayawada showroom for room planning and finishes.
             </p>
-
-            <a href="/contact" className="inline-flex items-center gap-2 px-6 py-3 bg-white text-gray-900 font-semibold rounded-xl hover:bg-gray-100 transition-colors">
-              Get Expert Advice <ArrowRight className="w-4 h-4" />
-            </a>
-          </motion.div>
+          </div>
+          <Link
+            href="/contact"
+            className="shrink-0 h-10 px-4 inline-flex items-center gap-2 rounded-lg bg-[var(--ink-on-dark)] text-[var(--surface-dark)] text-sm font-medium hover:opacity-90 transition-opacity duration-150"
+          >
+            Contact showroom
+            <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+          </Link>
         </div>
       </section>
 
-      <QuickViewModal product={quickViewProduct} onClose={() => setQuickViewProduct(null)} />
+      <QuickViewModal
+        product={quickViewProduct}
+        onClose={() => setQuickViewProduct(null)}
+      />
     </div>
   );
 }

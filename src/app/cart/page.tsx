@@ -3,26 +3,48 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { Trash2, Minus, Plus, ShoppingBag, ArrowRight, Truck, Shield, RefreshCw, Loader2, Heart } from "lucide-react";
+import {
+  Trash2,
+  Minus,
+  Plus,
+  ShoppingBag,
+  ArrowRight,
+  Truck,
+  Shield,
+  RefreshCw,
+  Loader2,
+  Heart,
+} from "lucide-react";
 import { useCart } from "@/components/CartContext";
 import { useWishlist } from "@/components/WishlistContext";
 import { useToast } from "@/components/Toast";
 import Breadcrumbs from "@/components/Breadcrumbs";
 
 export default function CartPage() {
-  const { items, removeItem, updateQuantity, clearCart, subtotal, itemCount, isLoading } = useCart();
+  const {
+    items,
+    removeItem,
+    updateQuantity,
+    clearCart,
+    subtotal,
+    itemCount,
+    isLoading,
+  } = useCart();
   const { addItem: addToWishlist } = useWishlist();
   const { showToast } = useToast();
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [removingId, setRemovingId] = useState<string | null>(null);
-  const [savingToWishlistId, setSavingToWishlistId] = useState<string | null>(null);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null);
+  const [savingToWishlistId, setSavingToWishlistId] = useState<string | null>(
+    null
+  );
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(
+    null
+  );
 
   const handleCheckout = async () => {
     setIsCheckingOut(true);
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-    showToast("Redirecting to checkout...", "info");
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    showToast("Redirecting to checkout", "info");
     setIsCheckingOut(false);
   };
 
@@ -37,7 +59,7 @@ export default function CartPage() {
     }
   };
 
-  const handleSaveForLater = async (item: typeof items[0]) => {
+  const handleSaveForLater = async (item: (typeof items)[0]) => {
     if (!item.products) return;
     setSavingToWishlistId(item.id);
     try {
@@ -53,138 +75,113 @@ export default function CartPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          className="w-12 h-12 rounded-full border-4 border-gray-200 border-t-gray-900"
-        />
+      <div className="min-h-screen flex items-center justify-center bg-[var(--bg)]">
+        <div className="flex items-center gap-3 text-sm text-[var(--ink-secondary)]">
+          <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+          <span>Loading cart</span>
+        </div>
       </div>
     );
   }
 
   if (items.length === 0) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100">
-        <section className="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 py-4">
+      <div className="min-h-screen bg-[var(--bg)]">
+        <section className="bg-[var(--surface)] border-b border-[var(--border)]">
+          <div className="max-w-[1440px] mx-auto px-6 lg:px-8 py-4">
             <Breadcrumbs />
           </div>
         </section>
-        <section className="flex items-center justify-center min-h-[calc(100vh-80px)] px-6">
-          <motion.div
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="max-w-md mx-auto text-center"
-          >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 200, damping: 20 }}
-              className="w-32 h-32 mx-auto mb-8 rounded-3xl bg-gradient-to-br from-amber-100 to-orange-50 flex items-center justify-center shadow-xl shadow-amber-500/10"
-            >
-              <ShoppingBag className="w-14 h-14 text-amber-500" />
-            </motion.div>
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-amber-50 rounded-full mb-4">
-              <ShoppingBag className="w-4 h-4 text-amber-600" />
-              <span className="text-sm font-semibold text-amber-600">Your Selection</span>
-            </div>
-            <h1 className="font-serif text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-              Your Cart is Empty
+        <section className="flex items-center justify-center min-h-[calc(100vh-140px)] px-6">
+          <div className="max-w-md mx-auto text-center bg-[var(--surface)] border border-[var(--border)] rounded-2xl p-8">
+            <ShoppingBag
+              className="w-8 h-8 text-[var(--ink-muted)] mx-auto mb-4"
+              strokeWidth={1.5}
+            />
+            <h1 className="font-serif text-2xl sm:text-3xl font-medium text-[var(--ink)] mb-2">
+              Your cart is empty
             </h1>
-            <p className="text-gray-500 mb-8 leading-relaxed">
-              Looks like you haven&apos;t added any items to your cart yet. Start exploring our collection to find something you love.
+            <p className="text-sm text-[var(--ink-secondary)] mb-6 leading-relaxed">
+              Browse the catalog to add sofas, tables, lighting, or bedroom pieces.
             </p>
             <Link
               href="/products"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-gray-900 to-gray-800 text-white font-semibold rounded-full hover:shadow-xl hover:shadow-gray-900/30 hover:-translate-y-0.5 transition-all"
+              className="h-10 px-5 inline-flex items-center gap-2 bg-[var(--ink)] text-[var(--surface)] text-sm font-medium rounded-lg hover:bg-[var(--ink)]/90 transition-colors duration-150"
             >
-              Start Shopping
-              <ArrowRight className="w-4 h-4" />
+              Browse catalog
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </Link>
-          </motion.div>
+          </div>
         </section>
       </div>
     );
   }
 
   const freeDeliveryThreshold = 15000;
-  const remainingForFreeDelivery = Math.max(0, freeDeliveryThreshold - subtotal);
+  const remainingForFreeDelivery = Math.max(
+    0,
+    freeDeliveryThreshold - subtotal
+  );
   const deliveryFee = remainingForFreeDelivery > 0 ? 999 : 0;
   const total = subtotal + deliveryFee;
+  const progressPct = Math.min(100, (subtotal / freeDeliveryThreshold) * 100);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100">
-      {/* HEADER */}
-      <section className="sticky top-0 z-20 bg-white/80 backdrop-blur-xl border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 py-4">
+    <div className="min-h-screen bg-[var(--bg)]">
+      <section className="bg-[var(--surface)] border-b border-[var(--border)]">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-8 py-4">
           <Breadcrumbs />
-        </div>
-      </section>
-
-      {/* FREE DELIVERY PROGRESS */}
-      {remainingForFreeDelivery > 0 && (
-        <motion.div 
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="mx-4 mt-4 sm:mx-6 lg:mx-8"
-        >
-          <div className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-2xl p-4 text-white">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                <Truck className="w-5 h-5" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-medium opacity-90">Add ₹{remainingForFreeDelivery.toLocaleString("en-IN")} more for</p>
-                <p className="text-lg font-bold">FREE delivery!</p>
-              </div>
-            </div>
-            <div className="h-2 bg-white/20 rounded-full overflow-hidden">
-              <motion.div
-                initial={{ width: 0 }}
-                animate={{ width: `${Math.min(100, (subtotal / freeDeliveryThreshold) * 100)}%` }}
-                className="h-full bg-gradient-to-r from-amber-400 to-amber-300 rounded-full"
-              />
-            </div>
-          </div>
-        </motion.div>
-      )}
-
-      {/* PAGE HEADER */}
-      <section className="py-6 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-center gap-4"
-          >
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-gray-900 to-gray-800 flex items-center justify-center shadow-lg shadow-gray-900/20">
-              <ShoppingBag className="w-6 h-6 text-white" />
-            </div>
+          <div className="pt-4 pb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 rounded-full mb-1">
-                <ShoppingBag className="w-3 h-3 text-amber-600" />
-                <span className="text-[10px] font-semibold text-amber-600 uppercase tracking-wider">Cart</span>
-              </div>
-              <h1 className="font-serif text-3xl md:text-4xl font-bold text-gray-900">
-                Shopping Cart
+              <h1 className="font-serif text-3xl sm:text-4xl font-medium text-[var(--ink)]">
+                Shopping cart
               </h1>
-              <p className="text-gray-500">
-                {itemCount} {itemCount === 1 ? "item" : "items"} · <span className="font-semibold text-gray-900">₹{subtotal.toLocaleString("en-IN")}</span>
+              <p className="font-mono text-xs text-[var(--ink-muted)] tabular-nums mt-1">
+                {itemCount} {itemCount === 1 ? "item" : "items"} · ₹
+                {subtotal.toLocaleString("en-IN")}
               </p>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* MAIN CONTENT */}
-      <section className="pb-8 sm:pb-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-3 gap-8">
+      <section className="py-8 lg:py-12 px-6 lg:px-8">
+        <div className="max-w-[1440px] mx-auto space-y-6">
+          {remainingForFreeDelivery > 0 && (
+            <div className="bg-[var(--surface)] border border-[var(--border)] rounded-xl p-4">
+              <div className="flex items-center justify-between gap-4 mb-2.5">
+                <div className="flex items-center gap-2.5 text-sm text-[var(--ink)]">
+                  <Truck
+                    className="w-4 h-4 text-[var(--ink-muted)] shrink-0"
+                    strokeWidth={1.5}
+                  />
+                  <span>
+                    Add{" "}
+                    <span className="font-mono font-medium tabular-nums">
+                      ₹{remainingForFreeDelivery.toLocaleString("en-IN")}
+                    </span>{" "}
+                    more for complimentary delivery
+                  </span>
+                </div>
+                <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
+                  {Math.round(progressPct)}%
+                </span>
+              </div>
+              <div className="h-1.5 bg-[var(--surface-raised)] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[var(--accent)] rounded-full transition-[width] duration-300"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+            </div>
+          )}
+
+          <div className="grid lg:grid-cols-12 gap-8 items-start">
             {/* CART ITEMS */}
-            <div className="lg:col-span-2 space-y-4">
-              <AnimatePresence mode="popLayout">
-                {items.filter((item) => item.products).map((item, index) => {
+            <div className="lg:col-span-8 space-y-3">
+              {items
+                .filter((item) => item.products)
+                .map((item) => {
                   const product = item.products;
                   if (!product) return null;
                   const isRemoving = removingId === item.id;
@@ -192,246 +189,231 @@ export default function CartPage() {
                   const showConfirm = showDeleteConfirm === item.id;
 
                   return (
-                    <motion.div
+                    <div
                       key={item.id}
-                      layout
-                      initial={{ opacity: 0, y: 20 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, x: 100, height: 0 }}
-                      transition={{ delay: index * 0.05 }}
-                      className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden"
+                      className="bg-[var(--surface)] rounded-xl border border-[var(--border)] overflow-hidden"
                     >
-                      <div className="flex p-4 gap-4">
-                        {/* Image */}
-                        <div className="relative w-24 h-24 sm:w-32 sm:h-32 rounded-xl overflow-hidden bg-gray-100 shrink-0">
+                      <div className="p-4 sm:p-5 flex gap-4">
+                        <Link
+                          href={`/products/${product.id}`}
+                          className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-lg overflow-hidden bg-[var(--surface-raised)] shrink-0 border border-[var(--border)]"
+                        >
                           <Image
                             src={product.image}
                             alt={product.name}
                             fill
-                            sizes="128px"
+                            sizes="112px"
                             className="object-cover"
                           />
-                          {item.quantity > 1 && (
-                            <div className="absolute -top-1 -right-1 w-7 h-7 bg-gray-900 text-white text-xs font-bold rounded-full flex items-center justify-center shadow-lg">
-                              x{item.quantity}
-                            </div>
-                          )}
-                        </div>
-                        
-                        {/* Content */}
+                        </Link>
+
                         <div className="flex-1 flex flex-col justify-between min-w-0">
-                          <div>
-                            <span className="text-xs font-semibold text-gray-400 uppercase tracking-wider">
-                              {product.category}
-                            </span>
-                            <Link
-                              href={`/products/${product.id}`}
-                              className="block font-bold text-gray-900 hover:text-gray-600 transition-colors mt-0.5 truncate text-lg"
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-xs text-[var(--ink-muted)]">
+                                {product.category}
+                              </p>
+                              <Link
+                                href={`/products/${product.id}`}
+                                className="block text-base font-medium text-[var(--ink)] hover:text-[var(--accent)] transition-colors duration-150 truncate mt-0.5"
+                              >
+                                {product.name}
+                              </Link>
+                            </div>
+                            <button
+                              onClick={() =>
+                                setShowDeleteConfirm(
+                                  showConfirm ? null : item.id
+                                )
+                              }
+                              disabled={isRemoving || isSaving}
+                              className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[var(--ink-muted)] hover:text-[var(--negative)] hover:bg-[var(--surface-raised)] transition-colors duration-150 shrink-0"
+                              aria-label="Remove item options"
                             >
-                              {product.name}
-                            </Link>
+                              <Trash2 className="w-4 h-4" strokeWidth={1.5} />
+                            </button>
                           </div>
-                          
-                          <div className="flex items-center justify-between mt-3">
-                            {/* Quantity Controls */}
-                            <div className="flex items-center bg-gray-50 rounded-full p-1">
+
+                          <div className="flex items-center justify-between gap-4 mt-4">
+                            <div className="inline-flex items-center border border-[var(--border-strong)] rounded-lg bg-[var(--bg)]">
                               <button
-                                onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                                onClick={() =>
+                                  updateQuantity(item.id, item.quantity - 1)
+                                }
                                 disabled={item.quantity <= 1}
-                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors disabled:opacity-50"
+                                className="h-8 w-8 inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink)] disabled:opacity-40 transition-colors duration-150"
                                 aria-label="Decrease quantity"
                               >
-                                <Minus className="w-4 h-4" />
+                                <Minus className="w-3.5 h-3.5" strokeWidth={1.5} />
                               </button>
-                              <span className="w-10 text-center font-semibold text-gray-900">{item.quantity}</span>
+                              <span className="w-8 text-center font-mono text-sm font-medium text-[var(--ink)] tabular-nums">
+                                {item.quantity}
+                              </span>
                               <button
-                                onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors"
+                                onClick={() =>
+                                  updateQuantity(item.id, item.quantity + 1)
+                                }
+                                className="h-8 w-8 inline-flex items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink)] transition-colors duration-150"
                                 aria-label="Increase quantity"
                               >
-                                <Plus className="w-4 h-4" />
+                                <Plus className="w-3.5 h-3.5" strokeWidth={1.5} />
                               </button>
                             </div>
-                            
-                            {/* Price */}
+
                             <div className="text-right">
-                              <p className="font-bold text-gray-900 text-lg">
-                                ₹{(product.price * item.quantity).toLocaleString("en-IN")}
+                              <p className="font-mono text-base font-medium text-[var(--ink)] tabular-nums">
+                                ₹
+                                {(product.price * item.quantity).toLocaleString(
+                                  "en-IN"
+                                )}
                               </p>
                               {item.quantity > 1 && (
-                                <p className="text-xs text-gray-400">
+                                <p className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
                                   ₹{product.price.toLocaleString("en-IN")} each
                                 </p>
                               )}
                             </div>
                           </div>
                         </div>
-                        
-                        {/* Actions */}
-                        <button
-                          onClick={() => setShowDeleteConfirm(item.id)}
-                          disabled={isRemoving || isSaving}
-                          className="p-2.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors self-start"
-                          aria-label="More options"
-                        >
-                          <Trash2 className="w-5 h-5" />
-                        </button>
                       </div>
 
-                      {/* Expandable Actions */}
-                      <AnimatePresence>
-                        {showConfirm && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: "auto", opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            className="border-t border-gray-100 bg-gray-50/50 overflow-hidden"
-                          >
-                            <div className="p-4 flex items-center justify-between gap-4">
-                              <p className="text-sm text-gray-500">Remove or save for later?</p>
-                              <div className="flex gap-2">
-                                <button
-                                  onClick={() => handleSaveForLater(item)}
-                                  disabled={isSaving}
-                                  className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-gray-600 bg-white rounded-full border border-gray-200 hover:border-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all disabled:opacity-50"
-                                >
-                                  {isSaving ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                  ) : (
-                                    <Heart className="w-4 h-4" />
-                                  )}
-                                  Save
-                                </button>
-                                <button
-                                  onClick={() => handleRemove(item.id, product.name)}
-                                  disabled={isRemoving}
-                                  className="flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-white bg-red-500 rounded-full hover:bg-red-600 transition-colors disabled:opacity-50"
-                                >
-                                  {isRemoving ? (
-                                    <Loader2 className="w-4 h-4 animate-spin" />
-                                  ) : (
-                                    <Trash2 className="w-4 h-4" />
-                                  )}
-                                  Remove
-                                </button>
-                              </div>
-                            </div>
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
-                    </motion.div>
+                      {showConfirm && (
+                        <div className="px-4 sm:px-5 py-3 bg-[var(--surface-raised)] border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+                          <p className="text-xs text-[var(--ink-secondary)]">
+                            Remove from cart or move to saved pieces?
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <button
+                              onClick={() => handleSaveForLater(item)}
+                              disabled={isSaving}
+                              className="h-8 px-3 inline-flex items-center gap-1.5 text-xs font-medium text-[var(--ink)] bg-[var(--surface)] rounded-lg border border-[var(--border-strong)] hover:bg-[var(--bg)] transition-colors duration-150 disabled:opacity-50"
+                            >
+                              {isSaving ? (
+                                <Loader2
+                                  className="w-3.5 h-3.5 animate-spin"
+                                  strokeWidth={1.5}
+                                />
+                              ) : (
+                                <Heart className="w-3.5 h-3.5" strokeWidth={1.5} />
+                              )}
+                              Save for later
+                            </button>
+                            <button
+                              onClick={() =>
+                                handleRemove(item.id, product.name)
+                              }
+                              disabled={isRemoving}
+                              className="h-8 px-3 inline-flex items-center gap-1.5 text-xs font-medium text-white bg-[var(--negative)] rounded-lg hover:opacity-90 transition-opacity duration-150 disabled:opacity-50"
+                            >
+                              {isRemoving ? (
+                                <Loader2
+                                  className="w-3.5 h-3.5 animate-spin"
+                                  strokeWidth={1.5}
+                                />
+                              ) : (
+                                <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                              )}
+                              Remove
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   );
                 })}
-              </AnimatePresence>
 
-              {/* Bottom Actions */}
-              <motion.div 
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="flex items-center justify-between pt-4"
-              >
+              <div className="flex items-center justify-between pt-3">
                 <button
                   onClick={() => clearCart()}
-                  className="text-sm text-gray-500 hover:text-red-500 transition-colors flex items-center gap-2"
+                  className="text-xs text-[var(--ink-muted)] hover:text-[var(--negative)] transition-colors duration-150 inline-flex items-center gap-1.5"
                 >
-                  <Trash2 className="w-4 h-4" />
-                  Clear Cart
+                  <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                  Clear cart
                 </button>
                 <Link
                   href="/products"
-                  className="text-sm font-medium text-gray-900 hover:text-gray-600 transition-colors flex items-center gap-1"
+                  className="text-xs font-medium text-[var(--ink)] hover:text-[var(--accent)] transition-colors duration-150 inline-flex items-center gap-1.5"
                 >
-                  Continue Shopping
-                  <ArrowRight className="w-4 h-4" />
+                  Continue shopping
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
                 </Link>
-              </motion.div>
+              </div>
             </div>
 
-            {/* ORDER SUMMARY - Sticky on Desktop */}
-            <div className="lg:col-span-1">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="sticky top-24 bg-white rounded-2xl border border-gray-100 shadow-lg p-6 space-y-6"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gray-900 to-gray-800 flex items-center justify-center">
-                    <ShoppingBag className="w-5 h-5 text-white" />
+            {/* ORDER SUMMARY */}
+            <aside className="lg:col-span-4">
+              <div className="sticky top-24 bg-[var(--surface)] rounded-2xl border border-[var(--border)] p-6 space-y-5">
+                <h2 className="font-serif text-xl font-medium text-[var(--ink)]">
+                  Order summary
+                </h2>
+
+                <div className="space-y-3 text-sm">
+                  <div className="flex justify-between text-[var(--ink-secondary)]">
+                    <span>Subtotal ({itemCount})</span>
+                    <span className="font-mono font-medium text-[var(--ink)] tabular-nums">
+                      ₹{subtotal.toLocaleString("en-IN")}
+                    </span>
                   </div>
-                  <h2 className="font-serif text-xl font-bold text-gray-900">
-                    Order Summary
-                  </h2>
-                </div>
-                
-                {/* Price Breakdown */}
-                <div className="space-y-3">
-                  <div className="flex justify-between text-gray-600">
-                    <span>Subtotal ({itemCount} items)</span>
-                    <span className="font-medium">₹{subtotal.toLocaleString("en-IN")}</span>
-                  </div>
-                  <div className="flex justify-between text-gray-600">
+                  <div className="flex justify-between text-[var(--ink-secondary)]">
                     <span>Delivery</span>
-                    <span className={remainingForFreeDelivery > 0 ? "line-through text-gray-400" : "text-green-600 font-medium"}>
+                    <span
+                      className={`font-mono tabular-nums ${
+                        remainingForFreeDelivery === 0
+                          ? "text-[var(--positive)] font-medium"
+                          : "text-[var(--ink)]"
+                      }`}
+                    >
                       {remainingForFreeDelivery > 0 ? "₹999" : "Free"}
                     </span>
                   </div>
-                  <div className="flex justify-between text-gray-600">
+                  <div className="flex justify-between text-[var(--ink-secondary)]">
                     <span>Tax</span>
-                    <span className="text-green-600 font-medium">Included</span>
+                    <span className="text-[var(--ink)]">Included</span>
                   </div>
-                  <div className="h-px bg-gray-100" />
-                  <div className="flex justify-between text-xl font-bold text-gray-900">
-                    <span>Total</span>
-                    <span>₹{total.toLocaleString("en-IN")}</span>
+                  <div className="pt-3 border-t border-[var(--border)] flex justify-between items-baseline">
+                    <span className="text-base font-medium text-[var(--ink)]">
+                      Total
+                    </span>
+                    <span className="font-mono text-xl font-medium text-[var(--ink)] tabular-nums">
+                      ₹{total.toLocaleString("en-IN")}
+                    </span>
                   </div>
                 </div>
 
-                {/* Checkout Button */}
-                <motion.button
+                <button
                   onClick={handleCheckout}
                   disabled={isCheckingOut}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="w-full py-4 bg-gradient-to-r from-gray-900 to-gray-800 text-white font-bold rounded-xl hover:shadow-xl hover:shadow-gray-900/30 transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+                  className="w-full h-11 px-5 bg-[var(--ink)] text-[var(--surface)] text-sm font-medium rounded-lg hover:bg-[var(--ink)]/90 transition-colors duration-150 disabled:opacity-50 inline-flex items-center justify-center gap-2"
                 >
                   {isCheckingOut ? (
                     <>
-                      <Loader2 className="w-5 h-5 animate-spin" />
-                      Processing...
+                      <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.5} />
+                      Processing
                     </>
                   ) : (
                     <>
-                      Proceed to Checkout
-                      <ArrowRight className="w-5 h-5" />
+                      Proceed to checkout
+                      <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
                     </>
                   )}
-                </motion.button>
+                </button>
 
-                {/* Trust Badges */}
-                <div className="space-y-3 pt-4 border-t border-gray-100">
-                  <div className="flex items-center gap-3 text-sm text-gray-600">
-                    <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center">
-                      <Truck className="w-4 h-4 text-gray-900" />
-                    </div>
+                <div className="space-y-2.5 pt-4 border-t border-[var(--border)] text-xs text-[var(--ink-secondary)]">
+                  <div className="flex items-center gap-2.5">
+                    <Truck className="w-4 h-4 text-[var(--ink-muted)] shrink-0" strokeWidth={1.5} />
                     <span>Free delivery on orders above ₹15,000</span>
                   </div>
-                  <div className="flex items-center gap-3 text-sm text-gray-600">
-                    <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center">
-                      <Shield className="w-4 h-4 text-gray-900" />
-                    </div>
-                    <span>10-year warranty included</span>
+                  <div className="flex items-center gap-2.5">
+                    <Shield className="w-4 h-4 text-[var(--ink-muted)] shrink-0" strokeWidth={1.5} />
+                    <span>10-year structural warranty included</span>
                   </div>
-                  <div className="flex items-center gap-3 text-sm text-gray-600">
-                    <div className="w-8 h-8 rounded-lg bg-gray-50 flex items-center justify-center">
-                      <RefreshCw className="w-4 h-4 text-gray-900" />
-                    </div>
-                    <span>30-day hassle-free returns</span>
+                  <div className="flex items-center gap-2.5">
+                    <RefreshCw className="w-4 h-4 text-[var(--ink-muted)] shrink-0" strokeWidth={1.5} />
+                    <span>30-day return policy</span>
                   </div>
                 </div>
-              </motion.div>
-            </div>
+              </div>
+            </aside>
           </div>
         </div>
       </section>

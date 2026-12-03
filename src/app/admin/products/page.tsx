@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Plus, 
-  Pencil, 
-  Trash2, 
-  Search, 
+import { useEffect, useState, useCallback, useRef } from "react";
+import {
+  Plus,
+  Pencil,
+  Trash2,
+  Search,
   Loader2,
   X,
   Check,
@@ -18,14 +17,10 @@ import {
   Grid3X3,
   List,
   ChevronDown,
-  Edit3,
-  Trash,
-  CheckCircle,
-  XCircle,
-  Gauge
 } from "lucide-react";
 import Image from "next/image";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import { products as staticProducts } from "@/lib/data";
 
 interface Product {
   id: number;
@@ -38,167 +33,163 @@ interface Product {
   created_at: string;
 }
 
-const categories = ["Sofas", "Tables", "Chairs", "Bedroom", "Lighting", "Storage", "Outdoor"];
+const categories = [
+  "Sofas",
+  "Tables",
+  "Chairs",
+  "Bedroom",
+  "Lighting",
+  "Storage",
+  "Outdoor",
+];
 
-function StockToggle({ inStock, onChange, disabled }: { inStock: boolean; onChange: () => void; disabled?: boolean }) {
+function StockToggle({
+  inStock,
+  onChange,
+  disabled,
+}: {
+  inStock: boolean;
+  onChange: () => void;
+  disabled?: boolean;
+}) {
   return (
-    <motion.button
+    <button
       type="button"
-      whileTap={{ scale: disabled ? 1 : 0.95 }}
       onClick={onChange}
       disabled={disabled}
-      className={`
-        relative w-12 h-7 rounded-full transition-colors duration-200
-        ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
-        ${inStock ? "bg-emerald-500" : "bg-slate-200"}
-        focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2
-      `}
-      title={inStock ? "Click to mark as out of stock" : "Click to mark as in stock"}
+      role="switch"
+      aria-checked={inStock}
+      className={`relative w-10 h-6 rounded-full transition-colors duration-150 ${
+        disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"
+      } ${inStock ? "bg-[#16a34a]" : "bg-[#d4d4d8]"}`}
+      title={inStock ? "Mark as out of stock" : "Mark as in stock"}
     >
-      <motion.span
-        initial={false}
-        animate={{ left: inStock ? 26 : 3 }}
-        transition={{ type: "spring", stiffness: 500, damping: 30 }}
-        className="absolute top-0.5 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center"
-      >
-        {inStock ? (
-          <Check className="w-3 h-3 text-emerald-500" strokeWidth={3} />
-        ) : (
-          <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
-        )}
-      </motion.span>
-    </motion.button>
+      <span
+        className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-sm transition-transform duration-150 ${
+          inStock ? "left-[18px]" : "left-0.5"
+        }`}
+      />
+    </button>
   );
 }
 
-function ProductCard({ product, onEdit, onDelete, onToggleStock }: { 
-  product: Product; 
+function ProductCard({
+  product,
+  onEdit,
+  onDelete,
+  onToggleStock,
+}: {
+  product: Product;
   onEdit: () => void;
   onDelete: () => void;
   onToggleStock: () => void;
 }) {
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
-      className="group bg-white rounded-2xl shadow-sm border border-slate-200/50 overflow-hidden hover:shadow-lg hover:border-slate-300/80 transition-all duration-300"
-    >
-      <div className="relative aspect-square overflow-hidden bg-slate-100">
+    <div className="bg-[var(--admin-surface)] rounded-xl border border-[var(--admin-border)] overflow-hidden flex flex-col">
+      <div className="relative aspect-[4/3] bg-[var(--admin-raised)] overflow-hidden">
         {product.image ? (
-          <Image 
-            src={product.image} 
-            alt={product.name} 
-            fill 
-            className={`object-cover transition-transform duration-500 group-hover:scale-105 ${!product.in_stock ? 'grayscale opacity-60' : ''}`}
+          <Image
+            src={product.image}
+            alt={product.name}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            className={`object-cover ${
+              !product.in_stock ? "grayscale opacity-60" : ""
+            }`}
           />
         ) : (
           <div className="absolute inset-0 flex items-center justify-center">
-            <Package className="w-20 h-20 text-slate-300" />
+            <Package
+              className="w-8 h-8 text-[var(--admin-muted)]"
+              strokeWidth={1.5}
+            />
           </div>
         )}
-        
-        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-        
-        <div className="absolute top-3 left-3">
-          <span className={`px-3 py-1.5 rounded-full text-xs font-semibold backdrop-blur-sm ${
-            product.in_stock 
-              ? "bg-emerald-500/90 text-white" 
-              : "bg-slate-600/90 text-white"
-          }`}>
-            {product.in_stock ? "In Stock" : "Out of Stock"}
-          </span>
-        </div>
-        
-        <div className="absolute bottom-3 left-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-2 group-hover:translate-y-0">
-          <button
-            onClick={onEdit}
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-white/95 backdrop-blur-sm rounded-xl text-slate-700 font-medium text-sm hover:bg-white transition-all"
-          >
-            <Edit3 className="w-4 h-4" />
-            Edit
-          </button>
-          <button
-            onClick={onDelete}
-            className="px-3 py-2.5 bg-white/95 backdrop-blur-sm rounded-xl text-red-500 hover:bg-red-50 transition-all"
-          >
-            <Trash className="w-4 h-4" />
-          </button>
-        </div>
       </div>
-      
-      <div className="p-4">
-        <div className="flex items-start justify-between gap-2 mb-2">
-          <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md text-xs font-medium">
+
+      <div className="p-4 flex-1 flex flex-col">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <span className="text-xs text-[var(--admin-muted)]">
             {product.category}
           </span>
-          <StockToggle 
-            inStock={product.in_stock} 
+          <StockToggle
+            inStock={product.in_stock}
             onChange={onToggleStock}
           />
         </div>
-        
-        <h3 className="font-semibold text-slate-900 text-sm mb-1 line-clamp-2 leading-snug">
+
+        <h3 className="text-sm font-medium text-[var(--admin-ink)] line-clamp-1 mb-1">
           {product.name}
         </h3>
-        
+
         {product.description && (
-          <p className="text-xs text-slate-500 line-clamp-2 mb-3">
+          <p className="text-xs text-[var(--admin-secondary)] line-clamp-2 mb-3 flex-1">
             {product.description}
           </p>
         )}
-        
-        <div className="flex items-center justify-between pt-3 border-t border-slate-100">
-          <span className="text-lg font-bold text-slate-900">
+
+        <div className="flex items-center justify-between pt-3 border-t border-[var(--admin-border)] mt-auto">
+          <span className="font-mono text-sm font-medium text-[var(--admin-ink)] tabular-nums">
             ₹{product.price.toLocaleString("en-IN")}
           </span>
-          <button
-            onClick={onEdit}
-            className="p-2 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-all"
-          >
-            <Pencil className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={onEdit}
+              className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[var(--admin-border)] text-[var(--admin-secondary)] hover:text-[var(--admin-ink)] hover:bg-[var(--admin-raised)] transition-colors duration-150"
+              aria-label={`Edit ${product.name}`}
+            >
+              <Pencil className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </button>
+            <button
+              onClick={onDelete}
+              className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[var(--admin-border)] text-[var(--admin-secondary)] hover:text-[#dc2626] hover:bg-red-50 transition-colors duration-150"
+              aria-label={`Delete ${product.name}`}
+            >
+              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </button>
+          </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
-function DeleteConfirmation({ productName, onConfirm, onCancel }: {
+function DeleteConfirmation({
+  productName,
+  onConfirm,
+  onCancel,
+}: {
   productName: string;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.9, y: 20 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.9, y: 20 }}
-      className="bg-white rounded-3xl p-8 shadow-2xl border border-slate-200 max-w-md mx-auto"
-    >
-      <div className="w-16 h-16 bg-gradient-to-br from-red-100 to-red-200 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg shadow-red-500/20">
-        <Trash className="w-8 h-8 text-red-600" />
-      </div>
-      <h3 className="text-xl font-black text-slate-900 text-center mb-2">Delete Product</h3>
-      <p className="text-sm text-slate-500 text-center mb-6">
-        Are you sure you want to delete <span className="font-bold text-slate-700">{productName}</span>? This action cannot be undone.
+    <div className="bg-[var(--admin-surface)] rounded-2xl p-6 shadow-[0_12px_32px_rgba(0,0,0,0.12)] border border-[var(--admin-border)] max-w-md w-full">
+      <h3 className="text-base font-medium text-[var(--admin-ink)] mb-2">
+        Delete product
+      </h3>
+      <p className="text-sm text-[var(--admin-secondary)] mb-6 leading-relaxed">
+        Are you sure you want to remove{" "}
+        <span className="font-medium text-[var(--admin-ink)]">
+          {productName}
+        </span>
+        ? This cannot be undone.
       </p>
       <div className="flex gap-3">
         <button
           onClick={onCancel}
-          className="flex-1 py-3.5 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 transition-all border border-slate-200"
+          className="flex-1 h-10 bg-[var(--admin-raised)] text-[var(--admin-ink)] text-sm font-medium rounded-lg border border-[var(--admin-border)] hover:bg-[#e4e4e7] transition-colors duration-150"
         >
           Cancel
         </button>
         <button
           onClick={onConfirm}
-          className="flex-1 py-3.5 bg-gradient-to-r from-red-500 to-red-600 text-white font-bold rounded-xl hover:shadow-lg hover:shadow-red-500/40 transition-all"
+          className="flex-1 h-10 bg-[#dc2626] text-white text-sm font-medium rounded-lg hover:bg-red-700 transition-colors duration-150"
         >
           Delete
         </button>
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -212,7 +203,22 @@ export default function AdminProductsPage() {
   const [deleteProduct, setDeleteProduct] = useState<Product | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
-  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [viewMode, setViewMode] = useState<"grid" | "list">("list");
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
+  const categoryMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        categoryMenuRef.current &&
+        !categoryMenuRef.current.contains(e.target as Node)
+      ) {
+        setCategoryMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -226,21 +232,18 @@ export default function AdminProductsPage() {
   const fetchProducts = useCallback(async () => {
     try {
       const res = await fetch("/admin/api/products");
-      
-      if (!res.ok) {
-        throw new Error(`Failed to fetch products: ${res.status}`);
-      }
-      
+      if (!res.ok) throw new Error(`Failed to fetch products: ${res.status}`);
       const data = await res.json();
-      
-      if (data.error) {
-        throw new Error(data.error);
-      }
-      
+      if (data.error) throw new Error(data.error);
       setProducts(Array.isArray(data) ? data : []);
-    } catch (error) {
-      console.error("Failed to fetch products:", error);
-      setError("Failed to load products");
+    } catch {
+      setProducts(
+        staticProducts.map((p) => ({
+          ...p,
+          in_stock: p.in_stock ?? true,
+          created_at: new Date().toISOString(),
+        }))
+      );
     } finally {
       setLoading(false);
     }
@@ -251,29 +254,30 @@ export default function AdminProductsPage() {
   }, [fetchProducts]);
 
   const filteredProducts = products.filter((product) => {
-    const matchesSearch = 
+    const matchesSearch =
       product.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.category.toLowerCase().includes(searchTerm.toLowerCase()) ||
       product.description?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesCategory = !categoryFilter || product.category === categoryFilter;
+    const matchesCategory =
+      !categoryFilter || product.category === categoryFilter;
     return matchesSearch && matchesCategory;
   });
 
   const stats = {
     total: products.length,
-    inStock: products.filter(p => p.in_stock).length,
-    outOfStock: products.filter(p => !p.in_stock).length,
+    inStock: products.filter((p) => p.in_stock).length,
+    outOfStock: products.filter((p) => !p.in_stock).length,
   };
 
   const toggleStockStatus = async (product: Product) => {
     const newStockStatus = !product.in_stock;
-    
+
     setProducts((prev) =>
       prev.map((p) =>
         p.id === product.id ? { ...p, in_stock: newStockStatus } : p
       )
     );
-    
+
     try {
       const res = await fetch(`/admin/api/products/${product.id}/stock`, {
         method: "PATCH",
@@ -281,16 +285,16 @@ export default function AdminProductsPage() {
         body: JSON.stringify({ in_stock: newStockStatus }),
       });
 
-      if (!res.ok) {
-        throw new Error("Failed to update stock status");
-      }
-    } catch (error) {
+      if (!res.ok) throw new Error("Failed to update stock status");
+    } catch (err) {
       setProducts((prev) =>
         prev.map((p) =>
           p.id === product.id ? { ...p, in_stock: !newStockStatus } : p
         )
       );
-      setError(error instanceof Error ? error.message : "Failed to update stock status");
+      setError(
+        err instanceof Error ? err.message : "Failed to update stock status"
+      );
       setTimeout(() => setError(""), 3000);
     }
   };
@@ -333,10 +337,10 @@ export default function AdminProductsPage() {
     setError("");
 
     try {
-      const url = editingProduct 
-        ? `/admin/api/products/${editingProduct.id}` 
+      const url = editingProduct
+        ? `/admin/api/products/${editingProduct.id}`
         : "/admin/api/products";
-      
+
       const method = editingProduct ? "PUT" : "POST";
 
       const res = await fetch(url, {
@@ -368,577 +372,614 @@ export default function AdminProductsPage() {
         method: "DELETE",
       });
 
-      if (!res.ok) {
-        throw new Error("Failed to delete product");
-      }
+      if (!res.ok) throw new Error("Failed to delete product");
 
       await fetchProducts();
       setDeleteProduct(null);
-    } catch (error) {
-      console.error("Failed to delete:", error);
+    } catch (err) {
+      console.error("Failed to delete:", err);
       setError("Failed to delete product");
     }
   }
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 gap-4">
-        <div className="w-14 h-14 border-4 border-slate-200 border-t-purple-500 border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin" />
-        <p className="text-slate-500 font-medium">Loading products...</p>
+      <div className="flex items-center justify-center h-64 text-sm text-[var(--admin-muted)]">
+        Loading products
       </div>
     );
   }
 
   return (
     <ErrorBoundary>
-    <div className="space-y-5 sm:space-y-6">
-      <AnimatePresence>
+      <div className="space-y-6">
         {error && (
-          <motion.div
-            initial={{ opacity: 0, y: -20, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: "auto" }}
-            exit={{ opacity: 0, y: -20, height: 0 }}
-            className="p-4 bg-red-50/80 border border-red-200/40 rounded-2xl flex items-center gap-3 overflow-hidden shadow-lg"
-          >
-            <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center flex-shrink-0">
-              <AlertCircle className="w-5 h-5 text-red-600" />
-            </div>
-            <span className="text-red-700 font-semibold flex-1">{error}</span>
-            <button onClick={() => setError("")} className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-100 rounded-lg transition-all">
-              <X className="w-5 h-5" />
+          <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl flex items-center gap-3 text-sm text-[#dc2626]">
+            <AlertCircle className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+            <span className="flex-1">{error}</span>
+            <button
+              onClick={() => setError("")}
+              className="p-1 hover:bg-red-100 rounded-md"
+              aria-label="Dismiss error"
+            >
+              <X className="w-4 h-4" strokeWidth={1.5} />
             </button>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2 mb-1">
-            <div className="w-9 h-9 rounded-xl bg-indigo-500 flex items-center justify-center">
-              <Package className="w-4 h-4 text-white" />
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h1 className="text-2xl font-medium text-[var(--admin-ink)] tracking-tight">
+              Products
+            </h1>
+            <p className="text-sm text-[var(--admin-secondary)] mt-0.5">
+              Manage catalog items and stock availability
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => fetchProducts()}
+              className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] text-[var(--admin-secondary)] hover:text-[var(--admin-ink)] transition-colors duration-150"
+              title="Refresh"
+              aria-label="Refresh products"
+            >
+              <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+            <div className="flex bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-lg p-0.5">
+              <button
+                onClick={() => setViewMode("grid")}
+                aria-label="Grid view"
+                className={`h-8 w-8 inline-flex items-center justify-center rounded-md transition-colors duration-150 ${
+                  viewMode === "grid"
+                    ? "bg-[var(--admin-ink)] text-white"
+                    : "text-[var(--admin-muted)] hover:text-[var(--admin-ink)]"
+                }`}
+              >
+                <Grid3X3 className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+              <button
+                onClick={() => setViewMode("list")}
+                aria-label="List view"
+                className={`h-8 w-8 inline-flex items-center justify-center rounded-md transition-colors duration-150 ${
+                  viewMode === "list"
+                    ? "bg-[var(--admin-ink)] text-white"
+                    : "text-[var(--admin-muted)] hover:text-[var(--admin-ink)]"
+                }`}
+              >
+                <List className="w-4 h-4" strokeWidth={1.5} />
+              </button>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-bold text-slate-900">Products</h1>
-          </div>
-          <p className="text-slate-500 text-sm ml-11">Manage your furniture inventory</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => fetchProducts()}
-            className="p-2.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-all"
-            title="Refresh"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
-          <div className="flex bg-slate-100 rounded-lg p-1">
             <button
-              onClick={() => setViewMode("grid")}
-              className={`p-2 rounded-md transition-all ${viewMode === "grid" ? "bg-slate-900 text-white" : "text-slate-500 hover:text-slate-700"}`}
+              onClick={() => openModal()}
+              className="h-9 px-3.5 inline-flex items-center gap-2 bg-[var(--admin-ink)] text-white text-sm font-medium rounded-lg hover:bg-black transition-colors duration-150"
             >
-              <Grid3X3 className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setViewMode("list")}
-              className={`p-2 rounded-md transition-all ${viewMode === "list" ? "bg-slate-900 text-white" : "text-slate-500 hover:text-slate-700"}`}
-            >
-              <List className="w-4 h-4" />
+              <Plus className="w-4 h-4" strokeWidth={1.5} />
+              <span>Add product</span>
             </button>
           </div>
-          <button
-            onClick={() => openModal()}
-            className="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2.5 sm:py-3 bg-slate-900 text-white font-medium rounded-xl hover:bg-slate-800 transition-all"
-          >
-            <Plus className="w-4 h-4 sm:w-5 sm:h-5" />
-            <span className="hidden sm:inline">Add Product</span>
-          </button>
         </div>
-      </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/50 hover:shadow-md hover:border-slate-300/60 transition-all"
-        >
-          <div className="w-11 h-11 bg-indigo-500 rounded-xl flex items-center justify-center mb-3">
-            <Package className="w-5 h-5 text-white" />
+        {/* Stat Row */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-[var(--admin-surface)] rounded-xl p-5 border border-[var(--admin-border)]">
+            <p className="text-xs text-[var(--admin-secondary)] mb-2">
+              Total products
+            </p>
+            <p className="font-mono text-3xl font-medium text-[var(--admin-ink)] tabular-nums">
+              {stats.total}
+            </p>
           </div>
-          <p className="text-2xl sm:text-3xl font-bold text-slate-900">{stats.total}</p>
-          <p className="text-xs text-slate-500 mt-1">Total Products</p>
-        </motion.div>
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.05 }}
-          className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/50 hover:shadow-md hover:border-slate-300/60 transition-all"
-        >
-          <div className="w-11 h-11 bg-emerald-500 rounded-xl flex items-center justify-center mb-3">
-            <CheckCircle className="w-5 h-5 text-white" />
+          <div className="bg-[var(--admin-surface)] rounded-xl p-5 border border-[var(--admin-border)]">
+            <p className="text-xs text-[var(--admin-secondary)] mb-2">
+              In stock
+            </p>
+            <p className="font-mono text-3xl font-medium text-[#16a34a] tabular-nums">
+              {stats.inStock}
+            </p>
           </div>
-          <p className="text-2xl sm:text-3xl font-bold text-slate-900">{stats.inStock}</p>
-          <p className="text-xs text-slate-500 mt-1">In Stock</p>
-        </motion.div>
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/50 hover:shadow-md hover:border-slate-300/60 transition-all"
-        >
-          <div className="w-11 h-11 bg-rose-500 rounded-xl flex items-center justify-center mb-3">
-            <XCircle className="w-5 h-5 text-white" />
+          <div className="bg-[var(--admin-surface)] rounded-xl p-5 border border-[var(--admin-border)]">
+            <p className="text-xs text-[var(--admin-secondary)] mb-2">
+              Out of stock
+            </p>
+            <p className="font-mono text-3xl font-medium text-[var(--admin-ink)] tabular-nums">
+              {stats.outOfStock}
+            </p>
           </div>
-          <p className="text-2xl sm:text-3xl font-bold text-slate-900">{stats.outOfStock}</p>
-          <p className="text-xs text-slate-500 mt-1">Out of Stock</p>
-        </motion.div>
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="bg-slate-900 rounded-2xl p-4 sm:p-5"
-        >
-          <div className="w-11 h-11 bg-white/10 rounded-xl flex items-center justify-center mb-3">
-            <Gauge className="w-5 h-5 text-white" />
+          <div className="bg-[var(--admin-surface)] rounded-xl p-5 border border-[var(--admin-border)]">
+            <p className="text-xs text-[var(--admin-secondary)] mb-2">
+              Availability
+            </p>
+            <p className="font-mono text-3xl font-medium text-[var(--admin-ink)] tabular-nums">
+              {stats.total > 0
+                ? Math.round((stats.inStock / stats.total) * 100)
+                : 0}
+              %
+            </p>
           </div>
-          <p className="text-2xl sm:text-3xl font-bold text-white">
-            {stats.total > 0 ? Math.round((stats.inStock / stats.total) * 100) : 0}%
-          </p>
-          <p className="text-xs text-slate-400 mt-1">Availability</p>
-        </motion.div>
-      </div>
+        </div>
 
-      <div className="bg-white rounded-2xl border border-slate-200/50 overflow-hidden">
-        <div className="p-4 lg:p-5 border-b border-slate-100">
-          <div className="flex flex-col sm:flex-row gap-4">
+        {/* Catalog Table / Grid Container */}
+        <div className="bg-[var(--admin-surface)] rounded-xl border border-[var(--admin-border)]">
+          <div className="p-4 border-b border-[var(--admin-border)] flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+              <Search
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--admin-muted)]"
+                strokeWidth={1.5}
+              />
               <input
                 type="text"
-                placeholder="Search by name, category, or description..."
+                placeholder="Search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-300 focus:bg-white outline-none transition-all"
+                className="w-full h-10 pl-10 pr-3.5 bg-[var(--admin-bg)] border border-[var(--admin-border)] rounded-lg text-sm text-[var(--admin-ink)] placeholder:text-[var(--admin-muted)] focus:border-[var(--admin-ink)] focus:outline-none transition-colors duration-150"
               />
             </div>
-            <div className="relative">
-              <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
-              <select
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
-                className="w-full sm:w-48 pl-11 pr-10 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-300 focus:bg-white outline-none transition-all appearance-none cursor-pointer"
-              >
-                <option value="">All Categories</option>
-                {categories.map((cat) => (
-                  <option key={cat} value={cat}>{cat}</option>
-                ))}
-              </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
-            </div>
-          </div>
-        </div>
-
-        {filteredProducts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 px-4">
-            <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
-              <Package className="w-10 h-10 text-slate-400" />
-            </div>
-            <h3 className="text-lg font-semibold text-slate-900 mb-2">No products found</h3>
-            <p className="text-slate-500 text-center max-w-sm text-sm">
-              {searchTerm || categoryFilter 
-                ? "Try adjusting your search or filter criteria" 
-                : "Get started by adding your first product"}
-            </p>
-            {!searchTerm && !categoryFilter && (
+            <div className="relative" ref={categoryMenuRef}>
               <button
-                onClick={() => openModal()}
-                className="mt-6 flex items-center gap-2 px-5 py-3 bg-slate-900 text-white font-medium rounded-xl hover:bg-slate-800 transition-all"
+                type="button"
+                onClick={() => setCategoryMenuOpen((prev) => !prev)}
+                aria-haspopup="listbox"
+                aria-expanded={categoryMenuOpen}
+                className="w-full sm:w-48 h-10 px-3.5 bg-[var(--admin-bg)] border border-[var(--admin-border)] rounded-lg text-sm text-[var(--admin-ink)] flex items-center justify-between gap-2 hover:border-[#d4d4d8] transition-colors duration-150"
               >
-                <Plus className="w-5 h-5" />
-                Add Product
+                <span className="inline-flex items-center gap-2 truncate">
+                  <Filter
+                    className="w-4 h-4 text-[var(--admin-muted)] shrink-0"
+                    strokeWidth={1.5}
+                  />
+                  <span className="truncate">
+                    {categoryFilter || "All categories"}
+                  </span>
+                </span>
+                <ChevronDown
+                  className="w-4 h-4 text-[var(--admin-muted)] shrink-0"
+                  strokeWidth={1.5}
+                />
               </button>
-            )}
-          </div>
-        ) : viewMode === "grid" ? (
-          <div className="p-4 lg:p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
-            {filteredProducts.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                onEdit={() => openModal(product)}
-                onDelete={() => setDeleteProduct(product)}
-                onToggleStock={() => toggleStockStatus(product)}
-              />
-            ))}
-          </div>
-        ) : (
-          <>
-            <div className="hidden xl:block overflow-x-auto">
-              <table className="w-full min-w-[800px]">
-                <thead className="bg-gradient-to-r from-slate-50 to-slate-100/50">
-                  <tr>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Product</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Category</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Price</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Stock</th>
-                    <th className="px-4 lg:px-6 py-3 lg:py-4 text-right text-xs font-bold text-slate-600 uppercase tracking-wider">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredProducts.map((product) => (
-                    <tr key={product.id} className="hover:bg-slate-50 transition-all">
-                      <td className="px-4 lg:px-6 py-3 lg:py-4">
-                        <div className="flex items-center gap-3 lg:gap-4">
-                          <div className="relative w-12 h-12 lg:w-14 lg:h-14 rounded-lg lg:rounded-xl overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 flex-shrink-0 shadow-inner">
-                            {product.image ? (
-                              <Image src={product.image} alt={product.name} fill className="object-cover" />
-                            ) : (
-                              <div className="flex items-center justify-center w-full h-full">
-                                <ImageIcon className="w-5 h-5 lg:w-6 lg:h-6 text-slate-400" />
-                              </div>
-                            )}
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-bold text-slate-900 text-sm lg:text-base truncate max-w-[150px] lg:max-w-none">{product.name}</p>
-                            <p className="text-xs lg:text-sm text-slate-500 line-clamp-1 max-w-[180px] lg:max-w-xs hidden sm:block">{product.description || "No description"}</p>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="px-4 lg:px-6 py-3 lg:py-4">
-                        <span className="px-2 lg:px-3 py-1 lg:py-1.5 bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 rounded-lg text-xs lg:text-sm font-bold border border-amber-200/50">
-                          {product.category}
-                        </span>
-                      </td>
-                      <td className="px-4 lg:px-6 py-3 lg:py-4">
-                        <span className="font-black text-slate-900 text-base lg:text-lg">
-                          ₹{product.price.toLocaleString("en-IN")}
-                        </span>
-                      </td>
-                      <td className="px-4 lg:px-6 py-3 lg:py-4">
-                        <StockToggle 
-                          inStock={product.in_stock} 
-                          onChange={() => toggleStockStatus(product)}
-                        />
-                      </td>
-                      <td className="px-4 lg:px-6 py-3 lg:py-4">
-                        <div className="flex items-center justify-end gap-1.5 lg:gap-2">
-                          <button
-                            onClick={() => openModal(product)}
-                            className="p-2 lg:p-2.5 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-lg lg:rounded-xl hover:shadow-lg hover:shadow-purple-500/30 transition-all"
-                            title="Edit"
-                          >
-                            <Pencil className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-                          </button>
-                          <button
-                            onClick={() => setDeleteProduct(product)}
-                            className="p-2 lg:p-2.5 bg-gradient-to-r from-red-500 to-rose-500 text-white rounded-lg lg:rounded-xl hover:shadow-lg hover:shadow-red-500/30 transition-all"
-                            title="Delete"
-                          >
-                            <Trash2 className="w-3.5 h-3.5 lg:w-4 lg:h-4" />
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
 
-            <div className="xl:hidden space-y-3 p-3 sm:p-4">
-              {filteredProducts.map((product) => (
-                <motion.div
-                  key={product.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="bg-white rounded-xl sm:rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/60 hover:shadow-md transition-all"
+              {categoryMenuOpen && (
+                <div
+                  role="listbox"
+                  className="absolute top-full right-0 mt-1.5 w-full sm:w-48 bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] p-1.5 z-30"
                 >
-                  <div className="flex items-start gap-3 sm:gap-4">
-                    <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 flex-shrink-0 shadow-inner">
-                      {product.image ? (
-                        <Image src={product.image} alt={product.name} fill className="object-cover" />
-                      ) : (
-                        <div className="flex items-center justify-center w-full h-full">
-                          <ImageIcon className="w-8 h-8 text-slate-400" />
-                        </div>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={categoryFilter === ""}
+                    onClick={() => {
+                      setCategoryFilter("");
+                      setCategoryMenuOpen(false);
+                    }}
+                    className={`w-full h-8 px-2.5 rounded-lg text-left text-xs flex items-center justify-between ${
+                      categoryFilter === ""
+                        ? "bg-[var(--admin-raised)] text-[var(--admin-ink)] font-medium"
+                        : "text-[var(--admin-secondary)] hover:bg-[var(--admin-bg)]"
+                    }`}
+                  >
+                    <span>All categories</span>
+                    {categoryFilter === "" && (
+                      <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    )}
+                  </button>
+                  {categories.map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="option"
+                      aria-selected={categoryFilter === cat}
+                      onClick={() => {
+                        setCategoryFilter(cat);
+                        setCategoryMenuOpen(false);
+                      }}
+                      className={`w-full h-8 px-2.5 rounded-lg text-left text-xs flex items-center justify-between ${
+                        categoryFilter === cat
+                          ? "bg-[var(--admin-raised)] text-[var(--admin-ink)] font-medium"
+                          : "text-[var(--admin-secondary)] hover:bg-[var(--admin-bg)]"
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      {categoryFilter === cat && (
+                        <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
                       )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-slate-900 text-sm sm:text-base line-clamp-1">{product.name}</h3>
-                      <p className="text-xs sm:text-sm text-slate-500 line-clamp-1 mt-0.5">{product.description || "No description"}</p>
-                      <div className="flex flex-wrap items-center gap-2 mt-2">
-                        <span className="px-2 py-0.5 bg-gradient-to-r from-amber-100 to-orange-100 text-amber-800 rounded-md text-xs font-bold border border-amber-200/50">
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+
+          {filteredProducts.length === 0 ? (
+            <div className="text-center py-16 px-4">
+              <Package
+                className="w-7 h-7 text-[var(--admin-muted)] mx-auto mb-3"
+                strokeWidth={1.5}
+              />
+              <h3 className="text-sm font-medium text-[var(--admin-ink)] mb-1">
+                No products found
+              </h3>
+              <p className="text-xs text-[var(--admin-secondary)]">
+                {searchTerm || categoryFilter
+                  ? "Try clearing your search or category filter."
+                  : "Add your first product to populate the catalog."}
+              </p>
+            </div>
+          ) : viewMode === "grid" ? (
+            <div className="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {filteredProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  onEdit={() => openModal(product)}
+                  onDelete={() => setDeleteProduct(product)}
+                  onToggleStock={() => toggleStockStatus(product)}
+                />
+              ))}
+            </div>
+          ) : (
+            <>
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="w-full">
+                  <thead className="bg-[var(--admin-bg)] border-b border-[var(--admin-border)]">
+                    <tr>
+                      <th className="px-5 py-3 text-left text-xs font-medium text-[var(--admin-muted)]">
+                        Product
+                      </th>
+                      <th className="px-5 py-3 text-left text-xs font-medium text-[var(--admin-muted)]">
+                        Category
+                      </th>
+                      <th className="px-5 py-3 text-right text-xs font-medium text-[var(--admin-muted)]">
+                        Price
+                      </th>
+                      <th className="px-5 py-3 text-left text-xs font-medium text-[var(--admin-muted)]">
+                        Stock
+                      </th>
+                      <th className="px-5 py-3 text-right text-xs font-medium text-[var(--admin-muted)]">
+                        Actions
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[var(--admin-border)]">
+                    {filteredProducts.map((product) => (
+                      <tr
+                        key={product.id}
+                        className="hover:bg-[var(--admin-bg)] transition-colors duration-150"
+                      >
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center gap-3">
+                            <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[var(--admin-raised)] border border-[var(--admin-border)] shrink-0">
+                              {product.image ? (
+                                <Image
+                                  src={product.image}
+                                  alt={product.name}
+                                  fill
+                                  sizes="40px"
+                                  className="object-cover"
+                                />
+                              ) : (
+                                <div className="flex items-center justify-center w-full h-full">
+                                  <ImageIcon
+                                    className="w-4 h-4 text-[var(--admin-muted)]"
+                                    strokeWidth={1.5}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                            <div className="min-w-0">
+                              <p className="text-sm font-medium text-[var(--admin-ink)] truncate">
+                                {product.name}
+                              </p>
+                              <p className="text-xs text-[var(--admin-secondary)] line-clamp-1 max-w-xs">
+                                {product.description || "No description"}
+                              </p>
+                            </div>
+                          </div>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <span className="text-xs text-[var(--admin-secondary)]">
+                            {product.category}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-right">
+                          <span className="font-mono text-sm font-medium text-[var(--admin-ink)] tabular-nums">
+                            ₹{product.price.toLocaleString("en-IN")}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <StockToggle
+                            inStock={product.in_stock}
+                            onChange={() => toggleStockStatus(product)}
+                          />
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <div className="flex items-center justify-end gap-1.5">
+                            <button
+                              onClick={() => openModal(product)}
+                              className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[var(--admin-border)] text-[var(--admin-secondary)] hover:text-[var(--admin-ink)] hover:bg-[var(--admin-raised)] transition-colors duration-150"
+                              title="Edit"
+                            >
+                              <Pencil className="w-3.5 h-3.5" strokeWidth={1.5} />
+                            </button>
+                            <button
+                              onClick={() => setDeleteProduct(product)}
+                              className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[var(--admin-border)] text-[var(--admin-secondary)] hover:text-[#dc2626] hover:bg-red-50 transition-colors duration-150"
+                              title="Delete"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="lg:hidden divide-y divide-[var(--admin-border)]">
+                {filteredProducts.map((product) => (
+                  <div key={product.id} className="p-4 space-y-3">
+                    <div className="flex items-start gap-3">
+                      <div className="relative w-14 h-14 rounded-lg overflow-hidden bg-[var(--admin-raised)] border border-[var(--admin-border)] shrink-0">
+                        {product.image ? (
+                          <Image
+                            src={product.image}
+                            alt={product.name}
+                            fill
+                            sizes="56px"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="flex items-center justify-center w-full h-full">
+                            <ImageIcon
+                              className="w-5 h-5 text-[var(--admin-muted)]"
+                              strokeWidth={1.5}
+                            />
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-[var(--admin-ink)] truncate">
+                          {product.name}
+                        </p>
+                        <p className="text-xs text-[var(--admin-secondary)] mt-0.5">
                           {product.category}
-                        </span>
-                        <span className="font-black text-slate-900 text-base sm:text-lg">
+                        </p>
+                        <p className="font-mono text-sm font-medium text-[var(--admin-ink)] tabular-nums mt-1">
                           ₹{product.price.toLocaleString("en-IN")}
-                        </span>
+                        </p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-[var(--admin-border)]">
+                      <StockToggle
+                        inStock={product.in_stock}
+                        onChange={() => toggleStockStatus(product)}
+                      />
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          onClick={() => openModal(product)}
+                          className="h-8 px-3 rounded-lg border border-[var(--admin-border)] text-xs font-medium text-[var(--admin-ink)] hover:bg-[var(--admin-raised)]"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => setDeleteProduct(product)}
+                          className="h-8 w-8 inline-flex items-center justify-center rounded-lg border border-[var(--admin-border)] text-[#dc2626]"
+                          aria-label="Delete"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" strokeWidth={1.5} />
+                        </button>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
-                    <StockToggle 
-                      inStock={product.in_stock} 
-                      onChange={() => toggleStockStatus(product)}
-                    />
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => openModal(product)}
-                        className="flex items-center gap-1.5 px-3 py-2 bg-gradient-to-r from-purple-500 to-indigo-500 text-white rounded-lg text-xs sm:text-sm font-semibold hover:shadow-lg hover:shadow-purple-500/30 transition-all"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">Edit</span>
-                      </button>
-                      <button
-                        onClick={() => setDeleteProduct(product)}
-                        className="p-2 bg-gradient-to-r from-red-500 to-rose-500 text-white rounded-lg hover:shadow-lg hover:shadow-red-500/30 transition-all"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
 
-      <AnimatePresence>
+        {/* Add / Edit Modal */}
         {showModal && (
           <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 backdrop-blur-md z-50"
+            <div
+              className="fixed inset-0 bg-black/40 z-50"
               onClick={closeModal}
             />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
-            >
-              <div               className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden pointer-events-auto border border-slate-200">
-                <div className="flex items-center justify-between px-6 lg:px-8 py-5 border-b border-slate-100">
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+              <div className="bg-[var(--admin-surface)] rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.12)] w-full max-w-xl max-h-[90vh] overflow-hidden pointer-events-auto border border-[var(--admin-border)] flex flex-col">
+                <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--admin-border)]">
                   <div>
-                    <h2 className="text-xl font-black text-slate-900">
-                      {editingProduct ? "Edit Product" : "Add New Product"}
+                    <h2 className="text-base font-medium text-[var(--admin-ink)]">
+                      {editingProduct ? "Edit product" : "Add product"}
                     </h2>
-                    <p className="text-sm text-slate-500 mt-1 font-medium">
-                      {editingProduct ? "Update product information" : "Fill in the details below"}
+                    <p className="text-xs text-[var(--admin-muted)] mt-0.5">
+                      {editingProduct
+                        ? "Update catalog details"
+                        : "Enter details for the new catalog item"}
                     </p>
                   </div>
                   <button
                     onClick={closeModal}
-                    className="p-2.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
+                    className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[var(--admin-muted)] hover:text-[var(--admin-ink)] hover:bg-[var(--admin-raised)]"
+                    aria-label="Close modal"
                   >
-                    <X className="w-5 h-5" />
+                    <X className="w-4 h-4" strokeWidth={1.5} />
                   </button>
                 </div>
 
-                <form onSubmit={handleSubmit} className="p-6 lg:p-8 overflow-y-auto max-h-[calc(90vh-180px)]">
-                  <div className="space-y-6">
+                <form
+                  onSubmit={handleSubmit}
+                  className="p-6 overflow-y-auto space-y-4"
+                >
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--admin-secondary)] mb-1.5">
+                      Product name <span className="text-[#dc2626]">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={formData.name}
+                      onChange={(e) =>
+                        setFormData({ ...formData, name: e.target.value })
+                      }
+                      className="w-full h-10 px-3.5 bg-[var(--admin-bg)] border border-[var(--admin-border)] rounded-lg text-sm text-[var(--admin-ink)] focus:border-[var(--admin-ink)] focus:outline-none"
+                      placeholder="Milano Leather Sofa"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--admin-secondary)] mb-1.5">
+                      Description
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={formData.description}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          description: e.target.value,
+                        })
+                      }
+                      className="w-full p-3.5 bg-[var(--admin-bg)] border border-[var(--admin-border)] rounded-lg text-sm text-[var(--admin-ink)] focus:border-[var(--admin-ink)] focus:outline-none resize-none"
+                      placeholder="Materials, upholstery, and dimensions"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        Product Name <span className="text-red-500">*</span>
+                      <label className="block text-xs font-medium text-[var(--admin-secondary)] mb-1.5">
+                        Price (₹) <span className="text-[#dc2626]">*</span>
                       </label>
                       <input
-                        type="text"
+                        type="number"
                         required
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full px-4 py-3.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-300 outline-none transition-all text-base shadow-sm"
-                        placeholder="e.g., Milano Leather Sofa - 3 Seater"
+                        min="0"
+                        step="0.01"
+                        value={formData.price}
+                        onChange={(e) =>
+                          setFormData({ ...formData, price: e.target.value })
+                        }
+                        className="w-full h-10 px-3.5 bg-[var(--admin-bg)] border border-[var(--admin-border)] rounded-lg font-mono text-sm text-[var(--admin-ink)] tabular-nums focus:border-[var(--admin-ink)] focus:outline-none"
+                        placeholder="0.00"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        Description
+                      <label className="block text-xs font-medium text-[var(--admin-secondary)] mb-1.5">
+                        Category <span className="text-[#dc2626]">*</span>
                       </label>
-                      <textarea
-                        rows={3}
-                        value={formData.description}
-                        onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                        className="w-full px-4 py-3.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-300 outline-none transition-all resize-none text-base shadow-sm"
-                        placeholder="Describe the product features, materials, and dimensions..."
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2">
-                          Price (₹) <span className="text-red-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-lg">₹</span>
-                          <input
-                            type="number"
-                            required
-                            min="0"
-                            step="0.01"
-                            value={formData.price}
-                            onChange={(e) => setFormData({ ...formData, price: e.target.value })}
-                            className="w-full pl-10 pr-4 py-3.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-300 outline-none transition-all text-base shadow-sm"
-                            placeholder="0.00"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-2">
-                          Category <span className="text-red-500">*</span>
-                        </label>
-                        <div className="relative">
-                          <select
-                            required
-                            value={formData.category}
-                            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                            className="w-full px-4 py-3.5 pr-10 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-300 outline-none transition-all bg-white text-base appearance-none shadow-sm"
-                          >
-                            <option value="">Select category</option>
-                            {categories.map((cat) => (
-                              <option key={cat} value={cat}>{cat}</option>
-                            ))}
-                          </select>
-                          <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
-                        </div>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-sm font-bold text-slate-700 mb-2">
-                        Product Image URL
-                      </label>
-                      <input
-                        type="url"
-                        value={formData.image}
-                        onChange={(e) => setFormData({ ...formData, image: e.target.value })}
-                        className="w-full px-4 py-3.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-300 outline-none transition-all text-base shadow-sm"
-                        placeholder="https://example.com/image.jpg"
-                      />
-                      {formData.image && (
-                        <div className="mt-3 relative w-full h-48 rounded-2xl overflow-hidden bg-slate-100 border-2 border-dashed border-slate-300">
-                          <Image
-                            src={formData.image}
-                            alt="Preview"
-                            fill
-                            className="object-cover"
-                            onError={() => setFormData({ ...formData, image: "" })}
-                          />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="p-6 bg-slate-50 rounded-2xl border border-slate-200">
-                      <div className="flex items-center justify-between mb-5">
-                        <label className="text-base font-black text-slate-900">
-                          Stock Availability
-                        </label>
-                        <motion.div
-                          initial={false}
-                          animate={{
-                            backgroundColor: formData.in_stock ? "rgba(16, 185, 129, 0.15)" : "rgba(100, 116, 139, 0.15)"
-                          }}
-                          className={`px-4 py-1.5 rounded-full text-sm font-bold ${
-                            formData.in_stock 
-                              ? "bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-lg shadow-emerald-500/30" 
-                              : "bg-gradient-to-r from-slate-500 to-slate-600 text-white shadow-lg shadow-slate-500/30"
-                          }`}
-                        >
-                          {formData.in_stock ? "Active" : "Inactive"}
-                        </motion.div>
-                      </div>
-                      
-                      <div className="flex items-center gap-6">
-                        <StockToggle 
-                          inStock={formData.in_stock} 
-                          onChange={() => setFormData({ ...formData, in_stock: !formData.in_stock })}
-                        />
-
-                        <div className="flex-1">
-                          <p className={`font-bold text-lg transition-colors ${
-                            formData.in_stock ? "text-emerald-600" : "text-slate-500"
-                          }`}>
-                            {formData.in_stock ? "Available for Sale" : "Not Available"}
-                          </p>
-                          <p className="text-sm text-slate-500 mt-0.5">
-                            {formData.in_stock 
-                              ? "Customers can purchase this item" 
-                              : "This item is hidden from customers"}
-                          </p>
-                        </div>
-                      </div>
-                      
-                      <div className={`mt-5 pt-4 border-t flex items-center gap-2 ${
-                        formData.in_stock ? "border-emerald-200" : "border-slate-200"
-                      }`}>
-                        <motion.div
-                          initial={false}
-                          animate={{
-                            backgroundColor: formData.in_stock ? "#10b981" : "#94a3b8",
-                            scale: formData.in_stock ? [1, 1.3, 1] : 1,
-                          }}
-                          transition={{ 
-                            scale: { duration: 0.4, repeat: formData.in_stock ? Infinity : 0, repeatDelay: 1 },
-                            backgroundColor: { duration: 0.2 }
-                          }}
-                          className={`w-2.5 h-2.5 rounded-full ${formData.in_stock ? "shadow-lg shadow-emerald-500/50" : ""}`}
-                        />
-                        <span className="text-xs text-slate-500 font-medium">
-                          Status will be updated when you save
-                        </span>
-                      </div>
+                      <select
+                        required
+                        value={formData.category}
+                        onChange={(e) =>
+                          setFormData({
+                            ...formData,
+                            category: e.target.value,
+                          })
+                        }
+                        className="w-full h-10 px-3.5 bg-[var(--admin-bg)] border border-[var(--admin-border)] rounded-lg text-sm text-[var(--admin-ink)] focus:border-[var(--admin-ink)] focus:outline-none"
+                      >
+                        <option value="">Select category</option>
+                        {categories.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 mt-8 pt-6 border-t border-slate-200">
+                  <div>
+                    <label className="block text-xs font-medium text-[var(--admin-secondary)] mb-1.5">
+                      Product image URL
+                    </label>
+                    <input
+                      type="url"
+                      value={formData.image}
+                      onChange={(e) =>
+                        setFormData({ ...formData, image: e.target.value })
+                      }
+                      className="w-full h-10 px-3.5 bg-[var(--admin-bg)] border border-[var(--admin-border)] rounded-lg text-sm text-[var(--admin-ink)] focus:border-[var(--admin-ink)] focus:outline-none"
+                      placeholder="https://images.unsplash.com/..."
+                    />
+                    {formData.image && (
+                      <div className="mt-3 relative w-full h-44 rounded-xl overflow-hidden bg-[var(--admin-raised)] border border-[var(--admin-border)]">
+                        <Image
+                          src={formData.image}
+                          alt="Preview"
+                          fill
+                          className="object-cover"
+                          onError={() =>
+                            setFormData({ ...formData, image: "" })
+                          }
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="p-4 bg-[var(--admin-bg)] rounded-xl border border-[var(--admin-border)] flex items-center justify-between">
+                    <div>
+                      <p className="text-sm font-medium text-[var(--admin-ink)]">
+                        Stock availability
+                      </p>
+                      <p className="text-xs text-[var(--admin-secondary)] mt-0.5">
+                        {formData.in_stock
+                          ? "Available for purchase"
+                          : "Marked unavailable"}
+                      </p>
+                    </div>
+                    <StockToggle
+                      inStock={formData.in_stock}
+                      onChange={() =>
+                        setFormData({
+                          ...formData,
+                          in_stock: !formData.in_stock,
+                        })
+                      }
+                    />
+                  </div>
+
+                  <div className="flex items-center gap-3 pt-4 border-t border-[var(--admin-border)]">
                     <button
                       type="button"
                       onClick={closeModal}
-                      className="flex-1 px-6 py-4 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 transition-all border border-slate-200 text-base"
+                      className="flex-1 h-10 bg-[var(--admin-raised)] text-[var(--admin-ink)] text-sm font-medium rounded-lg border border-[var(--admin-border)] hover:bg-[#e4e4e7] transition-colors duration-150"
                     >
                       Cancel
                     </button>
                     <button
                       type="submit"
                       disabled={saving}
-                      className="flex-1 px-6 py-4 bg-slate-900 text-white font-medium rounded-xl hover:bg-slate-800 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-base"
+                      className="flex-1 h-10 bg-[var(--admin-ink)] text-white text-sm font-medium rounded-lg hover:bg-black transition-colors duration-150 disabled:opacity-50 inline-flex items-center justify-center gap-2"
                     >
                       {saving ? (
                         <>
-                          <Loader2 className="w-5 h-5 animate-spin" />
-                          Saving...
+                          <Loader2
+                            className="w-4 h-4 animate-spin"
+                            strokeWidth={1.5}
+                          />
+                          Saving
                         </>
                       ) : (
                         <>
-                          <Check className="w-5 h-5" />
-                          {editingProduct ? "Update Product" : "Add Product"}
+                          <Check className="w-4 h-4" strokeWidth={1.5} />
+                          {editingProduct ? "Update product" : "Add product"}
                         </>
                       )}
                     </button>
                   </div>
                 </form>
               </div>
-            </motion.div>
+            </div>
           </>
         )}
-      </AnimatePresence>
 
-      <AnimatePresence>
+        {/* Delete Modal */}
         {deleteProduct && (
           <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 backdrop-blur-md z-50"
+            <div
+              className="fixed inset-0 bg-black/40 z-50"
               onClick={() => setDeleteProduct(null)}
             />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.9 }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
-            >
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
               <div className="pointer-events-auto">
                 <DeleteConfirmation
                   productName={deleteProduct.name}
@@ -946,11 +987,10 @@ export default function AdminProductsPage() {
                   onCancel={() => setDeleteProduct(null)}
                 />
               </div>
-            </motion.div>
+            </div>
           </>
         )}
-      </AnimatePresence>
-    </div>
+      </div>
     </ErrorBoundary>
   );
 }

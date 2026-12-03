@@ -1,25 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 44" width="160" height="44">
-  <defs>
-    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#D4AF37"/>
-      <stop offset="50%" stop-color="#C9A96E"/>
-      <stop offset="100%" stop-color="#B8860B"/>
-    </linearGradient>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#2d2d2d"/>
-      <stop offset="100%" stop-color="#1a1a1a"/>
-    </linearGradient>
-  </defs>
-  
-  <!-- Icon -->
-  <rect x="0" y="0" width="44" height="44" rx="10" fill="url(#bg)"/>
-  
-  <path d="M22 7L34 15H30L22 9L14 15H10L22 7Z" fill="url(#gold)"/>
-  <rect x="9" y="15" width="26" height="19" rx="3" fill="url(#gold)"/>
-  <rect x="19" y="22" width="6" height="12" rx="3" fill="#1a1a1a"/>
-  <rect x="12" y="18" width="5" height="5" rx="1.5" fill="#1a1a1a"/>
-  <rect x="27" y="18" width="5" height="5" rx="1.5" fill="#1a1a1a"/>
-  
-  <!-- Text -->
-  <text x="52" y="30" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="bold" fill="#1a1a1a" letter-spacing="0.5">SS Furniture</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 164 36" width="164" height="36" fill="none">
+  <path d="M9.5 8L13 19.5L10.5 26.5" stroke="#1f1b16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M13 19.5H23.5" stroke="#1f1b16" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M23.5 26.5V15.5C23.5 14.6716 22.8284 14 22 14H11.3" stroke="#1f1b16" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 23H23.5" stroke="#1f1b16" stroke-width="1.5" stroke-linecap="round" stroke-opacity="0.45"/>
+  <text x="36" y="24" font-family="system-ui, -apple-system, sans-serif" font-size="17" font-weight="600" fill="#1f1b16" letter-spacing="-0.3">SS <tspan font-weight="400" opacity="0.8">Furniture</tspan></text>
 </svg>

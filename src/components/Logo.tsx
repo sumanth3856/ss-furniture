@@ -10,86 +10,94 @@ interface LogoProps {
 }
 
 const logoConfig = {
-  xs: { icon: 24, text: "text-xs", subtext: "text-[6px]", gap: "gap-1.5" },
-  sm: { icon: 28, text: "sm:text-sm text-xs", subtext: "text-[7px]", gap: "gap-2" },
-  md: { icon: 36, text: "text-base", subtext: "text-[8px]", gap: "gap-2.5" },
-  lg: { icon: 44, text: "text-lg", subtext: "text-[9px]", gap: "gap-3" },
-  xl: { icon: 52, text: "text-xl md:text-2xl", subtext: "text-[10px] md:text-[11px]", gap: "gap-3 md:gap-4" },
+  xs: { icon: 20, text: "text-sm", gap: "gap-2" },
+  sm: { icon: 24, text: "text-base", gap: "gap-2" },
+  md: { icon: 28, text: "text-[17px]", gap: "gap-2.5" },
+  lg: { icon: 32, text: "text-lg", gap: "gap-3" },
+  xl: { icon: 36, text: "text-xl", gap: "gap-3" },
 };
 
-const LogoIcon = ({ size = "md" }: { size: "xs" | "sm" | "md" | "lg" | "xl" }) => {
+const LogoIcon = ({
+  size = "md",
+  className = "text-current",
+}: {
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  className?: string;
+}) => {
   const iconSize = logoConfig[size].icon;
-  
+
   return (
     <svg
       width={iconSize}
       height={iconSize}
-      viewBox="0 0 48 48"
+      viewBox="0 0 32 32"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
-      aria-label="SS Furniture Logo"
-      style={{ display: 'block', flexShrink: 0 }}
+      aria-label="SS Furniture mark"
+      className={className}
+      style={{ display: "block", flexShrink: 0 }}
     >
-      <defs>
-        <linearGradient id="logoGold" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#D4AF37"/>
-          <stop offset="50%" stopColor="#C9A96E"/>
-          <stop offset="100%" stopColor="#B8860B"/>
-        </linearGradient>
-        <linearGradient id="logoBg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#2d2d2d"/>
-          <stop offset="100%" stopColor="#1a1a1a"/>
-        </linearGradient>
-      </defs>
-      
-      <rect width="48" height="48" rx="12" fill="url(#logoBg)"/>
-      
-      <path d="M24 8L36 16H32L24 10L16 16H12L24 8Z" fill="url(#logoGold)"/>
-      <rect x="11" y="16" width="26" height="18" rx="3" fill="url(#logoGold)"/>
-      <rect x="20" y="22" width="8" height="12" rx="4" fill="#1a1a1a"/>
-      <rect x="14" y="19" width="6" height="6" rx="1.5" fill="#1a1a1a"/>
-      <rect x="28" y="19" width="6" height="6" rx="1.5" fill="#1a1a1a"/>
+      {/* Sculpted architectural lounge chair side-profile */}
+      <path
+        d="M8.5 7L12 18.5L9.5 25.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M12 18.5H22.5"
+        stroke="currentColor"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M22.5 25.5V14.5C22.5 13.6716 21.8284 13 21 13H10.3"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M11 22H22.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        opacity="0.45"
+      />
     </svg>
   );
 };
 
-export default function Logo({ size = "md", showText = true, variant = "dark", className = "" }: LogoProps) {
+export default function Logo({
+  size = "md",
+  showText = true,
+  variant = "dark",
+  className = "",
+}: LogoProps) {
   const config = logoConfig[size];
-  const textColor = variant === "dark" ? "text-gray-900" : variant === "admin" ? "text-slate-900" : "text-white";
-  const subtextColor = variant === "dark" ? "text-gray-500" : variant === "admin" ? "text-slate-500" : "text-gray-400";
+  const textColor =
+    variant === "light"
+      ? "text-[var(--ink-on-dark)]"
+      : variant === "admin"
+        ? "text-[var(--admin-ink)]"
+        : "text-[var(--ink)]";
 
   return (
-    <Link 
-      href="/" 
-      className={`inline-flex items-center ${config.gap} group ${className}`}
-      style={{ textDecoration: 'none' }}
+    <Link
+      href="/"
+      className={`inline-flex items-center ${config.gap} ${textColor} transition-opacity duration-150 hover:opacity-80 ${className}`}
+      style={{ textDecoration: "none" }}
     >
-      <div 
-        className="relative flex-shrink-0 transition-transform duration-300 group-hover:scale-105"
-        style={{ width: config.icon, height: config.icon }}
-      >
-        <LogoIcon size={size} />
-        <div 
-          className="absolute inset-0 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" 
-          style={{ background: 'linear-gradient(135deg, rgba(201,169,110,0.2), transparent)' }}
-        />
-      </div>
-      
+      <LogoIcon size={size} />
       {showText && (
-        <div className="flex flex-col min-w-0">
-          <span 
-            className={`font-serif ${config.text} font-bold ${textColor} leading-tight tracking-tight whitespace-nowrap`}
-            style={{ fontFamily: 'Georgia, "Times New Roman", serif' }}
-          >
-            SS Furniture
-          </span>
-          <span 
-            className={`${config.subtext} ${subtextColor} uppercase tracking-[0.2em] font-medium whitespace-nowrap`}
-          >
-            Premium Living
-          </span>
-        </div>
+        <span
+          className={`${config.text} font-semibold tracking-[-0.02em] leading-none whitespace-nowrap`}
+        >
+          SS{" "}
+          <span className="font-normal opacity-80">Furniture</span>
+        </span>
       )}
     </Link>
   );

@@ -1,26 +1,18 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { LucideIcon } from "lucide-react";
-import { 
-  ShoppingCart, 
-  Clock, 
-  Package, 
-  Truck, 
-  CheckCircle,
+import { useState, useRef, useEffect } from "react";
+import {
+  ShoppingCart,
   Search,
   Filter,
   Eye,
   X,
   ChevronDown,
   RefreshCw,
-  MoreHorizontal,
   FileText,
   Phone,
   MapPin,
-  CreditCard,
-  IndianRupee
+  Check,
 } from "lucide-react";
 
 interface OrderItem {
@@ -51,16 +43,16 @@ const mockOrders: Order[] = [
       name: "Priya Sharma",
       email: "priya.sharma@email.com",
       phone: "+91 98765 43210",
-      address: "42, MG Road, Sector 14, Gurugram, Haryana 122001"
+      address: "42, MG Road, Sector 14, Gurugram, Haryana 122001",
     },
     items: [
       { name: "Milano Leather Sofa - 3 Seater", quantity: 1, price: 89999 },
-      { name: "Nesting Coffee Table Set", quantity: 1, price: 24999 }
+      { name: "Nesting Coffee Table Set", quantity: 1, price: 24999 },
     ],
     total: 114998,
     status: "pending",
     createdAt: "2024-03-15T10:30:00",
-    paymentMethod: "UPI"
+    paymentMethod: "UPI",
   },
   {
     id: "ORD-2024-002",
@@ -68,15 +60,15 @@ const mockOrders: Order[] = [
       name: "Rahul Verma",
       email: "rahul.v@email.com",
       phone: "+91 87654 32109",
-      address: "15/A, Lake View Apartments, Whitefield, Bangalore 560066"
+      address: "15/A, Lake View Apartments, Whitefield, Bangalore 560066",
     },
     items: [
-      { name: "Ergonomic Office Chair - Premium", quantity: 2, price: 34999 }
+      { name: "Ergonomic Office Chair - Premium", quantity: 2, price: 34999 },
     ],
     total: 69998,
     status: "processing",
     createdAt: "2024-03-14T14:22:00",
-    paymentMethod: "Card"
+    paymentMethod: "Card",
   },
   {
     id: "ORD-2024-003",
@@ -84,16 +76,16 @@ const mockOrders: Order[] = [
       name: "Ananya Patel",
       email: "ananya.p@email.com",
       phone: "+91 76543 21098",
-      address: "7th Floor, Sea View Residency, Juhu, Mumbai 400049"
+      address: "7th Floor, Sea View Residency, Juhu, Mumbai 400049",
     },
     items: [
       { name: "Walnut Finish King Bed - 6x6", quantity: 1, price: 79999 },
-      { name: "Pair of Nightstands", quantity: 2, price: 12999 }
+      { name: "Pair of Nightstands", quantity: 2, price: 12999 },
     ],
     total: 105997,
     status: "shipped",
     createdAt: "2024-03-12T09:15:00",
-    paymentMethod: "Net Banking"
+    paymentMethod: "Net Banking",
   },
   {
     id: "ORD-2024-004",
@@ -101,15 +93,13 @@ const mockOrders: Order[] = [
       name: "Vikram Singh",
       email: "vikram.singh@email.com",
       phone: "+91 65432 10987",
-      address: "House No. 23, Green Park Extension, New Delhi 110016"
+      address: "House No. 23, Green Park Extension, New Delhi 110016",
     },
-    items: [
-      { name: "Brass Table Lamp - Royal", quantity: 3, price: 4999 }
-    ],
+    items: [{ name: "Brass Table Lamp - Royal", quantity: 3, price: 4999 }],
     total: 14997,
     status: "delivered",
     createdAt: "2024-03-08T16:45:00",
-    paymentMethod: "UPI"
+    paymentMethod: "UPI",
   },
   {
     id: "ORD-2024-005",
@@ -117,77 +107,36 @@ const mockOrders: Order[] = [
       name: "Meera Reddy",
       email: "meera.reddy@email.com",
       phone: "+91 54321 09876",
-      address: "Plot 45, Banjara Hills Road No. 12, Hyderabad 500034"
+      address: "Plot 45, Banjara Hills Road No. 12, Hyderabad 500034",
     },
     items: [
-      { name: "Modular Wardrobe System", quantity: 1, price: 129999 }
+      { name: "Modular Wardrobe System", quantity: 1, price: 129999 },
     ],
     total: 129999,
     status: "pending",
     createdAt: "2024-03-15T11:20:00",
-    paymentMethod: "EMI"
-  }
+    paymentMethod: "EMI",
+  },
 ];
 
-const statusConfig = {
-  pending: { 
-    label: "Pending", 
-    icon: Clock, 
-    bgColor: "bg-amber-500",
-    badge: "bg-amber-500 text-white"
-  },
-  processing: { 
-    label: "Processing", 
-    icon: Package, 
-    bgColor: "bg-blue-500",
-    badge: "bg-blue-500 text-white"
-  },
-  shipped: { 
-    label: "Shipped", 
-    icon: Truck, 
-    bgColor: "bg-purple-500",
-    badge: "bg-purple-500 text-white"
-  },
-  delivered: { 
-    label: "Delivered", 
-    icon: CheckCircle, 
-    bgColor: "bg-emerald-500",
-    badge: "bg-emerald-500 text-white"
-  },
-  cancelled: { 
-    label: "Cancelled", 
-    icon: X, 
-    bgColor: "bg-red-500",
-    badge: "bg-red-500 text-white"
-  }
+const statusConfig: Record<
+  Order["status"],
+  { label: string; dotColor: string }
+> = {
+  pending: { label: "Pending", dotColor: "bg-[#d97706]" },
+  processing: { label: "Processing", dotColor: "bg-[#2563eb]" },
+  shipped: { label: "Shipped", dotColor: "bg-[#525252]" },
+  delivered: { label: "Delivered", dotColor: "bg-[#16a34a]" },
+  cancelled: { label: "Cancelled", dotColor: "bg-[#dc2626]" },
 };
 
-function StatusBadge({ status }: { status: Order["status"] }) {
+function StatusIndicator({ status }: { status: Order["status"] }) {
   const config = statusConfig[status];
-  const Icon = config.icon;
-  
   return (
-    <span className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold ${config.badge}`}>
-      <Icon className="w-3.5 h-3.5" />
+    <span className="inline-flex items-center gap-2 text-xs font-medium text-[var(--admin-ink)]">
+      <span className={`w-2 h-2 rounded-full ${config.dotColor}`} />
       {config.label}
     </span>
-  );
-}
-
-function StatCard({ label, value, icon: Icon, bgColor, delay }: { label: string; value: string | number; icon: LucideIcon; bgColor: string; delay: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay }}
-      className="bg-white rounded-2xl p-4 sm:p-5 shadow-lg border border-slate-200/60 hover:shadow-xl transition-all"
-    >
-      <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-xl ${bgColor} flex items-center justify-center mb-3 sm:mb-4`}>
-        <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-      </div>
-      <p className="text-2xl sm:text-3xl font-bold text-slate-900">{value}</p>
-      <p className="text-xs sm:text-sm text-slate-500 font-medium mt-1">{label}</p>
-    </motion.div>
   );
 }
 
@@ -197,36 +146,49 @@ export default function AdminOrdersPage() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [showOrderModal, setShowOrderModal] = useState(false);
+  const [statusMenuOpen, setStatusMenuOpen] = useState(false);
+  const statusMenuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (
+        statusMenuRef.current &&
+        !statusMenuRef.current.contains(e.target as Node)
+      ) {
+        setStatusMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const filteredOrders = orders.filter((order) => {
-    const matchesSearch = 
+    const matchesSearch =
       order.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.customer.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       order.customer.email.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesStatus = statusFilter === "all" || order.status === statusFilter;
+    const matchesStatus =
+      statusFilter === "all" || order.status === statusFilter;
     return matchesSearch && matchesStatus;
   });
 
-  const getStatusCounts = () => ({
+  const statusCounts = {
     all: orders.length,
-    pending: orders.filter(o => o.status === "pending").length,
-    processing: orders.filter(o => o.status === "processing").length,
-    shipped: orders.filter(o => o.status === "shipped").length,
-    delivered: orders.filter(o => o.status === "delivered").length,
-    cancelled: orders.filter(o => o.status === "cancelled").length,
-  });
+    pending: orders.filter((o) => o.status === "pending").length,
+    processing: orders.filter((o) => o.status === "processing").length,
+    shipped: orders.filter((o) => o.status === "shipped").length,
+    delivered: orders.filter((o) => o.status === "delivered").length,
+    cancelled: orders.filter((o) => o.status === "cancelled").length,
+  };
 
-  const statusCounts = getStatusCounts();
   const totalRevenue = orders.reduce((sum, o) => sum + o.total, 0);
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr);
-    return date.toLocaleDateString("en-IN", { 
-      day: "numeric", 
-      month: "short", 
+    return date.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
       year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit"
     });
   };
 
@@ -236,352 +198,400 @@ export default function AdminOrdersPage() {
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex items-start sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl lg:text-3xl font-black text-slate-900">
-            <span className="text-slate-900">Orders</span>
+          <h1 className="text-2xl font-medium text-[var(--admin-ink)] tracking-tight">
+            Orders
           </h1>
-          <p className="text-slate-500 font-medium mt-0.5 sm:mt-1 text-sm">Manage customer orders</p>
+          <p className="text-sm text-[var(--admin-secondary)] mt-0.5">
+            Track and inspect customer orders
+          </p>
         </div>
-        <div className="flex items-center gap-2 sm:gap-3">
-          <button className="p-2 sm:p-3 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all border border-slate-200" title="Refresh">
-            <RefreshCw className="w-4 h-4 sm:w-5 sm:h-5" />
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[var(--admin-border)] bg-[var(--admin-surface)] text-[var(--admin-secondary)] hover:text-[var(--admin-ink)] transition-colors duration-150"
+            title="Refresh"
+            aria-label="Refresh orders"
+          >
+            <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
           </button>
-          <button className="hidden sm:flex items-center gap-2 px-5 py-3 bg-slate-900 text-white font-medium rounded-xl hover:bg-slate-800 transition-all">
-            <FileText className="w-5 h-5" />
-            Export
+          <button className="inline-flex h-9 px-3.5 items-center gap-2 bg-[var(--admin-ink)] text-white text-sm font-medium rounded-lg hover:bg-black transition-colors duration-150">
+            <FileText className="w-4 h-4" strokeWidth={1.5} />
+            <span>Export</span>
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <StatCard label="Total Orders" value={statusCounts.all} icon={ShoppingCart} bgColor="bg-indigo-500" delay={0} />
-        <StatCard label="Total Revenue" value={`₹${(totalRevenue / 100000).toFixed(1)}L`} icon={IndianRupee} bgColor="bg-amber-500" delay={0.05} />
-        <StatCard label="Delivered" value={statusCounts.delivered} icon={CheckCircle} bgColor="bg-emerald-500" delay={0.1} />
-        <StatCard label="Pending" value={statusCounts.pending} icon={Clock} bgColor="bg-orange-500" delay={0.15} />
+      {/* Stat Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-[var(--admin-surface)] rounded-xl p-5 border border-[var(--admin-border)]">
+          <p className="text-xs text-[var(--admin-secondary)] mb-2">
+            Total orders
+          </p>
+          <p className="font-mono text-3xl font-medium text-[var(--admin-ink)] tabular-nums">
+            {statusCounts.all}
+          </p>
+        </div>
+        <div className="bg-[var(--admin-surface)] rounded-xl p-5 border border-[var(--admin-border)]">
+          <p className="text-xs text-[var(--admin-secondary)] mb-2">
+            Total revenue
+          </p>
+          <p className="font-mono text-3xl font-medium text-[var(--admin-ink)] tabular-nums">
+            ₹{totalRevenue.toLocaleString("en-IN")}
+          </p>
+        </div>
+        <div className="bg-[var(--admin-surface)] rounded-xl p-5 border border-[var(--admin-border)]">
+          <p className="text-xs text-[var(--admin-secondary)] mb-2">
+            Delivered
+          </p>
+          <p className="font-mono text-3xl font-medium text-[#16a34a] tabular-nums">
+            {statusCounts.delivered}
+          </p>
+        </div>
+        <div className="bg-[var(--admin-surface)] rounded-xl p-5 border border-[var(--admin-border)]">
+          <p className="text-xs text-[var(--admin-secondary)] mb-2">Pending</p>
+          <p className="font-mono text-3xl font-medium text-[var(--admin-ink)] tabular-nums">
+            {statusCounts.pending}
+          </p>
+        </div>
       </div>
 
-      <div className="flex flex-wrap gap-2 sm:gap-3">
+      {/* Status Tabs */}
+      <div className="flex flex-wrap gap-2">
         {[
-          { key: "all", label: "All", icon: ShoppingCart, bgColor: "bg-slate-500" },
-          { key: "pending", label: "Pending", icon: Clock, bgColor: "bg-amber-500" },
-          { key: "processing", label: "Processing", icon: Package, bgColor: "bg-blue-500" },
-          { key: "shipped", label: "Shipped", icon: Truck, bgColor: "bg-purple-500" },
-          { key: "delivered", label: "Delivered", icon: CheckCircle, bgColor: "bg-emerald-500" },
-        ].map((status, index) => {
-          const Icon = status.icon;
-          return (
-            <motion.button
-              key={status.key}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05 }}
-              onClick={() => setStatusFilter(status.key)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all ${
-                statusFilter === status.key 
-                  ? `${status.bgColor} text-white` 
-                  : "bg-white text-slate-600 border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50"
-              }`}
-            >
-              <Icon className="w-4 h-4" />
-              <span className="hidden xs:inline">{status.label}</span>
-              <span className={`px-2 py-0.5 rounded-full text-xs ${
-                statusFilter === status.key 
-                  ? "bg-white/20" 
-                  : "bg-slate-100"
-              }`}>
-                {statusCounts[status.key as keyof typeof statusCounts]}
-              </span>
-            </motion.button>
-          );
-        })}
+          { key: "all", label: "All" },
+          { key: "pending", label: "Pending" },
+          { key: "processing", label: "Processing" },
+          { key: "shipped", label: "Shipped" },
+          { key: "delivered", label: "Delivered" },
+        ].map((status) => (
+          <button
+            key={status.key}
+            onClick={() => setStatusFilter(status.key)}
+            className={`h-9 px-3.5 rounded-lg text-sm inline-flex items-center gap-2 border transition-colors duration-150 ${
+              statusFilter === status.key
+                ? "bg-[var(--admin-ink)] text-white border-[var(--admin-ink)] font-medium"
+                : "bg-[var(--admin-surface)] text-[var(--admin-secondary)] border-[var(--admin-border)] hover:text-[var(--admin-ink)]"
+            }`}
+          >
+            <span>{status.label}</span>
+            <span className="font-mono text-xs tabular-nums opacity-75">
+              {statusCounts[status.key as keyof typeof statusCounts]}
+            </span>
+          </button>
+        ))}
       </div>
 
-      <div className="bg-white rounded-2xl shadow-lg border border-slate-200/60 overflow-hidden">
-        <div className="p-4 lg:p-5 border-b border-slate-100">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
-              <input
-                type="text"
-                placeholder="Search by order ID, customer name or email..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full pl-12 pr-4 py-3.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-300 outline-none transition-all shadow-sm"
+      {/* Table */}
+      <div className="bg-[var(--admin-surface)] rounded-xl border border-[var(--admin-border)]">
+        <div className="p-4 border-b border-[var(--admin-border)] flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Search
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--admin-muted)]"
+              strokeWidth={1.5}
+            />
+            <input
+              type="text"
+              placeholder="Search"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full h-10 pl-10 pr-3.5 bg-[var(--admin-bg)] border border-[var(--admin-border)] rounded-lg text-sm text-[var(--admin-ink)] placeholder:text-[var(--admin-muted)] focus:border-[var(--admin-ink)] focus:outline-none transition-colors duration-150"
+            />
+          </div>
+          <div className="relative" ref={statusMenuRef}>
+            <button
+              type="button"
+              onClick={() => setStatusMenuOpen((prev) => !prev)}
+              aria-haspopup="listbox"
+              aria-expanded={statusMenuOpen}
+              className="w-full sm:w-44 h-10 px-3.5 bg-[var(--admin-bg)] border border-[var(--admin-border)] rounded-lg text-sm text-[var(--admin-ink)] flex items-center justify-between gap-2 hover:border-[#d4d4d8] transition-colors duration-150"
+            >
+              <span className="inline-flex items-center gap-2 truncate">
+                <Filter
+                  className="w-4 h-4 text-[var(--admin-muted)] shrink-0"
+                  strokeWidth={1.5}
+                />
+                <span className="truncate">
+                  {statusFilter === "all"
+                    ? "All statuses"
+                    : statusConfig[statusFilter as Order["status"]]?.label ||
+                      statusFilter}
+                </span>
+              </span>
+              <ChevronDown
+                className="w-4 h-4 text-[var(--admin-muted)] shrink-0"
+                strokeWidth={1.5}
               />
-            </div>
-            <div className="relative">
-              <Filter className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
-              <select 
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full sm:w-48 pl-11 pr-10 py-3.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-300 outline-none transition-all appearance-none cursor-pointer shadow-sm"
+            </button>
+
+            {statusMenuOpen && (
+              <div
+                role="listbox"
+                className="absolute top-full right-0 mt-1.5 w-full sm:w-44 bg-[var(--admin-surface)] border border-[var(--admin-border)] rounded-xl shadow-[0_8px_24px_rgba(0,0,0,0.08)] p-1.5 z-30"
               >
-                <option value="all">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="processing">Processing</option>
-                <option value="shipped">Shipped</option>
-                <option value="delivered">Delivered</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 pointer-events-none" />
-            </div>
+                {[
+                  { value: "all", label: "All statuses" },
+                  { value: "pending", label: "Pending" },
+                  { value: "processing", label: "Processing" },
+                  { value: "shipped", label: "Shipped" },
+                  { value: "delivered", label: "Delivered" },
+                  { value: "cancelled", label: "Cancelled" },
+                ].map((opt) => (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    role="option"
+                    aria-selected={statusFilter === opt.value}
+                    onClick={() => {
+                      setStatusFilter(opt.value);
+                      setStatusMenuOpen(false);
+                    }}
+                    className={`w-full h-8 px-2.5 rounded-lg text-left text-xs flex items-center justify-between ${
+                      statusFilter === opt.value
+                        ? "bg-[var(--admin-raised)] text-[var(--admin-ink)] font-medium"
+                        : "text-[var(--admin-secondary)] hover:bg-[var(--admin-bg)]"
+                    }`}
+                  >
+                    <span>{opt.label}</span>
+                    {statusFilter === opt.value && (
+                      <Check className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    )}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
         {filteredOrders.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 px-4">
-            <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center mb-4">
-              <ShoppingCart className="w-10 h-10 text-slate-400" />
-            </div>
-            <h3 className="text-lg font-bold text-slate-900 mb-2">No orders found</h3>
-            <p className="text-slate-500 text-center max-w-sm font-medium">
-              Try adjusting your search or filter criteria
+          <div className="text-center py-16 px-4">
+            <ShoppingCart
+              className="w-7 h-7 text-[var(--admin-muted)] mx-auto mb-3"
+              strokeWidth={1.5}
+            />
+            <h3 className="text-sm font-medium text-[var(--admin-ink)] mb-1">
+              No orders found
+            </h3>
+            <p className="text-xs text-[var(--admin-secondary)]">
+              Try adjusting your search or status filter.
             </p>
           </div>
         ) : (
           <>
             <div className="hidden lg:block overflow-x-auto">
               <table className="w-full">
-                <thead className="bg-slate-50">
+                <thead className="bg-[var(--admin-bg)] border-b border-[var(--admin-border)]">
                   <tr>
-                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Order</th>
-                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Customer</th>
-                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Items</th>
-                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Total</th>
-                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Status</th>
-                    <th className="px-6 py-4 text-left text-xs font-bold text-slate-600 uppercase tracking-wider">Date</th>
-                    <th className="px-6 py-4 text-right text-xs font-bold text-slate-600 uppercase tracking-wider">Actions</th>
+                    <th className="px-5 py-3 text-left text-xs font-medium text-[var(--admin-muted)]">
+                      Order
+                    </th>
+                    <th className="px-5 py-3 text-left text-xs font-medium text-[var(--admin-muted)]">
+                      Customer
+                    </th>
+                    <th className="px-5 py-3 text-right text-xs font-medium text-[var(--admin-muted)]">
+                      Items
+                    </th>
+                    <th className="px-5 py-3 text-right text-xs font-medium text-[var(--admin-muted)]">
+                      Total
+                    </th>
+                    <th className="px-5 py-3 text-left text-xs font-medium text-[var(--admin-muted)]">
+                      Status
+                    </th>
+                    <th className="px-5 py-3 text-left text-xs font-medium text-[var(--admin-muted)]">
+                      Date
+                    </th>
+                    <th className="px-5 py-3 text-right text-xs font-medium text-[var(--admin-muted)]">
+                      Actions
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {filteredOrders.map((order, index) => {
-                    return (
-                      <motion.tr 
-                        key={order.id}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        transition={{ delay: index * 0.03 }}
-                        className="hover:bg-slate-50 transition-all"
-                      >
-                        <td className="px-6 py-4">
-                          <span className="font-mono text-sm font-bold text-slate-900">{order.id}</span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center font-bold text-slate-700">
-                              {order.customer.name.charAt(0)}
-                            </div>
-                            <div>
-                              <p className="font-bold text-slate-900">{order.customer.name}</p>
-                              <p className="text-sm text-slate-500">{order.customer.email}</p>
-                            </div>
-                          </div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="font-bold text-slate-700">{order.items.reduce((sum, i) => sum + i.quantity, 0)} items</span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="font-black text-lg bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
-                            ₹{order.total.toLocaleString("en-IN")}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <StatusBadge status={order.status} />
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="text-sm text-slate-500">{formatDate(order.createdAt)}</span>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="flex items-center justify-end gap-2">
-                            <button
-                              onClick={() => openOrderDetails(order)}
-                              className="p-2.5 bg-slate-900 text-white rounded-xl hover:bg-slate-800 transition-all"
-                              title="View Details"
-                            >
-                              <Eye className="w-4 h-4" />
-                            </button>
-                            <button className="p-2.5 bg-white border border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50 transition-all">
-                              <MoreHorizontal className="w-4 h-4" />
-                            </button>
-                          </div>
-                        </td>
-                      </motion.tr>
-                    );
-                  })}
+                <tbody className="divide-y divide-[var(--admin-border)]">
+                  {filteredOrders.map((order) => (
+                    <tr
+                      key={order.id}
+                      className="hover:bg-[var(--admin-bg)] transition-colors duration-150"
+                    >
+                      <td className="px-5 py-3.5">
+                        <span className="font-mono text-xs font-medium text-[var(--admin-ink)]">
+                          {order.id}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <p className="text-sm font-medium text-[var(--admin-ink)]">
+                          {order.customer.name}
+                        </p>
+                        <p className="text-xs text-[var(--admin-secondary)]">
+                          {order.customer.email}
+                        </p>
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <span className="font-mono text-xs text-[var(--admin-secondary)] tabular-nums">
+                          {order.items.reduce((sum, i) => sum + i.quantity, 0)}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <span className="font-mono text-sm font-medium text-[var(--admin-ink)] tabular-nums">
+                          ₹{order.total.toLocaleString("en-IN")}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <StatusIndicator status={order.status} />
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <span className="font-mono text-xs text-[var(--admin-muted)] tabular-nums">
+                          {formatDate(order.createdAt)}
+                        </span>
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <button
+                          onClick={() => openOrderDetails(order)}
+                          className="h-8 px-3 inline-flex items-center gap-1.5 rounded-lg border border-[var(--admin-border)] text-xs font-medium text-[var(--admin-ink)] hover:bg-[var(--admin-raised)] transition-colors duration-150"
+                        >
+                          <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
 
-            <div className="lg:hidden space-y-3 p-4">
-              {filteredOrders.map((order, index) => (
-                <motion.div
-                  key={order.id}
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.03 }}
-                  className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/60 hover:shadow-md transition-all"
-                >
-                  <div className="flex items-start justify-between gap-3 mb-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 bg-slate-100 rounded-xl flex items-center justify-center font-bold text-slate-700 text-lg">
-                        {order.customer.name.charAt(0)}
-                      </div>
-                      <div>
-                        <p className="font-bold text-slate-900">{order.customer.name}</p>
-                        <span className="font-mono text-xs text-slate-500">{order.id}</span>
-                      </div>
+            <div className="lg:hidden divide-y divide-[var(--admin-border)]">
+              {filteredOrders.map((order) => (
+                <div key={order.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-sm font-medium text-[var(--admin-ink)]">
+                        {order.customer.name}
+                      </p>
+                      <p className="font-mono text-xs text-[var(--admin-muted)] mt-0.5">
+                        {order.id} · {formatDate(order.createdAt)}
+                      </p>
                     </div>
-                    <StatusBadge status={order.status} />
+                    <StatusIndicator status={order.status} />
                   </div>
-                  
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm mb-3">
-                    <span className="text-slate-500">
-                      <span className="font-semibold text-slate-700">{order.items.reduce((sum, i) => sum + i.quantity, 0)}</span> items
-                    </span>
-                    <span className="font-black text-lg bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-sm font-medium text-[var(--admin-ink)] tabular-nums">
                       ₹{order.total.toLocaleString("en-IN")}
                     </span>
-                    <span className="text-slate-400 text-xs">{formatDate(order.createdAt)}</span>
+                    <button
+                      onClick={() => openOrderDetails(order)}
+                      className="h-8 px-3 inline-flex items-center gap-1.5 rounded-lg border border-[var(--admin-border)] text-xs font-medium text-[var(--admin-ink)]"
+                    >
+                      <Eye className="w-3.5 h-3.5" strokeWidth={1.5} />
+                      View details
+                    </button>
                   </div>
-
-                  <button
-                    onClick={() => openOrderDetails(order)}
-                    className="w-full py-2.5 bg-slate-900 text-white font-medium rounded-xl hover:bg-slate-800 transition-all flex items-center justify-center gap-2"
-                  >
-                    <Eye className="w-4 h-4" />
-                    View Details
-                  </button>
-                </motion.div>
+                </div>
               ))}
             </div>
           </>
         )}
       </div>
 
-      <AnimatePresence>
-        {showOrderModal && selectedOrder && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/50 backdrop-blur-md z-50"
-              onClick={() => setShowOrderModal(false)}
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
-            >
-              <div className="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-hidden pointer-events-auto border border-slate-200">
-                <div className="flex items-center justify-between px-6 lg:px-8 py-5 border-b border-slate-100">
-                  <div>
-                    <h2 className="text-xl font-black text-slate-900">Order Details</h2>
-                    <p className="text-sm text-slate-500 font-medium mt-1">{selectedOrder.id}</p>
-                  </div>
-                  <button
-                    onClick={() => setShowOrderModal(false)}
-                    className="p-2.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-all"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
+      {/* Order Details Modal */}
+      {showOrderModal && selectedOrder && (
+        <>
+          <div
+            className="fixed inset-0 bg-black/40 z-50"
+            onClick={() => setShowOrderModal(false)}
+          />
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+            <div className="bg-[var(--admin-surface)] rounded-2xl shadow-[0_12px_32px_rgba(0,0,0,0.12)] w-full max-w-xl max-h-[90vh] overflow-hidden pointer-events-auto border border-[var(--admin-border)] flex flex-col">
+              <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--admin-border)]">
+                <div>
+                  <h2 className="text-base font-medium text-[var(--admin-ink)]">
+                    Order {selectedOrder.id}
+                  </h2>
+                  <p className="font-mono text-xs text-[var(--admin-muted)] mt-0.5">
+                    {formatDate(selectedOrder.createdAt)}
+                  </p>
+                </div>
+                <button
+                  onClick={() => setShowOrderModal(false)}
+                  className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[var(--admin-muted)] hover:text-[var(--admin-ink)] hover:bg-[var(--admin-raised)]"
+                  aria-label="Close modal"
+                >
+                  <X className="w-4 h-4" strokeWidth={1.5} />
+                </button>
+              </div>
+
+              <div className="p-6 overflow-y-auto space-y-5">
+                <div className="flex items-center justify-between">
+                  <StatusIndicator status={selectedOrder.status} />
+                  <span className="font-mono text-xs text-[var(--admin-secondary)]">
+                    Payment: {selectedOrder.paymentMethod}
+                  </span>
                 </div>
 
-                <div className="p-6 lg:p-8 overflow-y-auto max-h-[calc(90vh-180px)] space-y-6">
-                  <div className="flex items-center gap-3">
-                    <StatusBadge status={selectedOrder.status} />
-                    <span className="text-sm text-slate-500">{formatDate(selectedOrder.createdAt)}</span>
+                <div className="p-4 bg-[var(--admin-bg)] rounded-xl border border-[var(--admin-border)] space-y-2 text-sm">
+                  <p className="font-medium text-[var(--admin-ink)]">
+                    {selectedOrder.customer.name}
+                  </p>
+                  <div className="flex items-center gap-2 text-xs text-[var(--admin-secondary)]">
+                    <Phone className="w-3.5 h-3.5 text-[var(--admin-muted)]" strokeWidth={1.5} />
+                    <span className="font-mono tabular-nums">
+                      {selectedOrder.customer.phone}
+                    </span>
                   </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                    <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-slate-900 rounded-xl flex items-center justify-center">
-                          <span className="text-white font-bold text-lg">{selectedOrder.customer.name.charAt(0)}</span>
-                        </div>
-                        <h4 className="font-bold text-slate-900">{selectedOrder.customer.name}</h4>
-                      </div>
-                      <div className="space-y-2">
-                        <div className="flex items-center gap-2 text-sm text-slate-600">
-                          <Phone className="w-4 h-4 text-purple-500" />
-                          {selectedOrder.customer.phone}
-                        </div>
-                        <div className="flex items-center gap-2 text-sm text-slate-600">
-                          <span className="w-4 text-purple-500 font-bold">@</span>
-                          {selectedOrder.customer.email}
-                        </div>
-                        <div className="flex items-start gap-2 text-sm text-slate-600 pt-2 border-t border-purple-100">
-                          <MapPin className="w-4 h-4 text-purple-500 mt-0.5" />
-                          <span>{selectedOrder.customer.address}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-5 bg-amber-50 rounded-2xl border border-amber-200">
-                      <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/30">
-                          <CreditCard className="w-5 h-5 text-white" />
-                        </div>
-                        <h4 className="font-bold text-slate-900">Payment</h4>
-                      </div>
-                      <div className="space-y-3">
-                        <div className="flex justify-between items-center">
-                          <span className="text-slate-600 font-medium">Method</span>
-                          <span className="font-bold text-slate-900 px-3 py-1 bg-amber-100 rounded-lg">{selectedOrder.paymentMethod}</span>
-                        </div>
-                        <div className="flex justify-between items-center pt-3 border-t border-amber-100">
-                          <span className="text-slate-600 font-medium">Total</span>
-                          <span className="text-2xl font-black bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
-                            ₹{selectedOrder.total.toLocaleString("en-IN")}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                    <div className="p-5 bg-slate-50 rounded-2xl border border-slate-200">
-                    <h4 className="font-bold text-slate-900 mb-4">Order Items ({selectedOrder.items.length})</h4>
-                    <div className="space-y-3">
-                      {selectedOrder.items.map((item, idx) => (
-                        <div key={idx} className="flex items-center justify-between p-4 bg-white rounded-xl shadow-sm border border-slate-100">
-                          <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-slate-100 rounded-xl flex items-center justify-center">
-                              <Package className="w-6 h-6 text-purple-600" />
-                            </div>
-                            <div>
-                              <p className="font-bold text-slate-900">{item.name}</p>
-                              <p className="text-sm text-slate-500">Qty: {item.quantity}</p>
-                            </div>
-                          </div>
-                          <span className="font-black text-lg bg-gradient-to-r from-slate-900 to-slate-700 bg-clip-text text-transparent">
-                            ₹{item.price.toLocaleString("en-IN")}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
+                  <p className="text-xs text-[var(--admin-secondary)]">
+                    {selectedOrder.customer.email}
+                  </p>
+                  <div className="flex items-start gap-2 text-xs text-[var(--admin-secondary)] pt-2 border-t border-[var(--admin-border)]">
+                    <MapPin
+                      className="w-3.5 h-3.5 text-[var(--admin-muted)] mt-0.5 shrink-0"
+                      strokeWidth={1.5}
+                    />
+                    <span>{selectedOrder.customer.address}</span>
                   </div>
                 </div>
 
-                  <div className="flex items-center gap-4 p-6 border-t border-slate-100 bg-slate-50">
-                  <button
-                    onClick={() => setShowOrderModal(false)}
-                    className="flex-1 px-6 py-4 bg-slate-100 text-slate-700 font-bold rounded-xl hover:bg-slate-200 transition-all border border-slate-200"
-                  >
-                    Close
-                  </button>
-                  <button className="flex-1 px-6 py-4 bg-slate-900 text-white font-medium rounded-xl hover:bg-slate-800 transition-all flex items-center justify-center gap-2">
-                    <FileText className="w-5 h-5" />
-                    Download Invoice
-                  </button>
+                <div className="border border-[var(--admin-border)] rounded-xl overflow-hidden divide-y divide-[var(--admin-border)]">
+                  {selectedOrder.items.map((item, idx) => (
+                    <div
+                      key={idx}
+                      className="px-4 py-3 flex items-center justify-between gap-4 text-sm"
+                    >
+                      <div>
+                        <p className="font-medium text-[var(--admin-ink)]">
+                          {item.name}
+                        </p>
+                        <p className="font-mono text-xs text-[var(--admin-muted)] tabular-nums">
+                          Qty {item.quantity}
+                        </p>
+                      </div>
+                      <span className="font-mono font-medium text-[var(--admin-ink)] tabular-nums">
+                        ₹{item.price.toLocaleString("en-IN")}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="px-4 py-3 bg-[var(--admin-bg)] flex items-center justify-between text-sm font-medium">
+                    <span>Total</span>
+                    <span className="font-mono text-base tabular-nums">
+                      ₹{selectedOrder.total.toLocaleString("en-IN")}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+
+              <div className="flex items-center gap-3 px-6 py-4 border-t border-[var(--admin-border)] bg-[var(--admin-bg)]">
+                <button
+                  onClick={() => setShowOrderModal(false)}
+                  className="flex-1 h-10 bg-[var(--admin-surface)] text-[var(--admin-ink)] text-sm font-medium rounded-lg border border-[var(--admin-border)] hover:bg-[var(--admin-raised)] transition-colors duration-150"
+                >
+                  Close
+                </button>
+                <button className="flex-1 h-10 bg-[var(--admin-ink)] text-white text-sm font-medium rounded-lg hover:bg-black transition-colors duration-150 inline-flex items-center justify-center gap-2">
+                  <FileText className="w-4 h-4" strokeWidth={1.5} />
+                  Download invoice
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

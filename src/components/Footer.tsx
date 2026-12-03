@@ -13,120 +13,157 @@ const footerLinks = {
     { label: "Showroom", href: "/contact" },
   ],
   categories: [
-    { label: "Sofas", href: "/products?category=sofas" },
-    { label: "Tables", href: "/products?category=tables" },
-    { label: "Chairs", href: "/products?category=chairs" },
-    { label: "Bedroom", href: "/products?category=bedroom" },
-    { label: "Lighting", href: "/products?category=lighting" },
+    { label: "Sofas", href: "/products?category=Sofas" },
+    { label: "Tables", href: "/products?category=Tables" },
+    { label: "Chairs", href: "/products?category=Chairs" },
+    { label: "Bedroom", href: "/products?category=Bedroom" },
+    { label: "Lighting", href: "/products?category=Lighting" },
   ],
   support: [
-    { label: "FAQ", href: "/contact" },
-    { label: "Shipping", href: "/contact" },
-    { label: "Returns", href: "/contact" },
-    { label: "Warranty", href: "/contact" },
+    { label: "Shipping & delivery", href: "/contact" },
+    { label: "Returns policy", href: "/contact" },
+    { label: "10-year warranty", href: "/contact" },
+    { label: "Design consultation", href: "/contact" },
   ],
 };
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 pt-16 pb-8 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto">
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12 pb-12 border-b border-white/10">
-          <div className="col-span-2 lg:col-span-1">
-            <div className="mb-6">
+    <footer className="bg-[var(--surface-dark)] text-[var(--ink-on-dark)] pt-16 pb-8 px-6 lg:px-8 border-t border-[var(--border-dark)]">
+      <div className="max-w-[1440px] mx-auto">
+        <div className="grid grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10 pb-12 border-b border-[var(--border-dark)]">
+          <div className="col-span-2 lg:col-span-3 max-w-sm">
+            <div className="mb-4">
               <Logo size="lg" variant="light" />
             </div>
-            <p className="text-gray-400 text-sm leading-relaxed mb-6">
-              Premium furniture crafted with passion for modern living. Transform your space with our curated collections.
+            <p className="text-sm text-[var(--ink-on-dark-muted)] leading-relaxed mb-6">
+              Crafted sofas, dining tables, seating, bedroom furniture, and lighting from our Vijayawada showroom.
             </p>
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-white text-gray-900 font-semibold rounded-xl hover:bg-gray-100 transition-colors"
-            >
-              Shop Now <ArrowRight className="w-4 h-4" />
-            </Link>
-            <div className="flex gap-3 mt-6">
-              {["F", "I", "P", "T"].map((s, i) => (
-                <a key={i} href="#" className="w-10 h-10 bg-white/5 rounded-xl flex items-center justify-center hover:bg-amber-500/20 transition-colors group" aria-label={`Social ${s}`}>
-                  <span className="text-sm text-gray-400 group-hover:text-amber-400">{s}</span>
-                </a>
-              ))}
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/products"
+                className="h-10 px-4 inline-flex items-center gap-2 rounded-lg bg-[var(--ink-on-dark)] text-[var(--surface-dark)] text-sm font-medium hover:opacity-90 transition-opacity duration-150"
+              >
+                Browse catalog
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+              </Link>
+              <Link
+                href="/contact"
+                className="h-10 px-4 inline-flex items-center rounded-lg border border-[var(--border-dark)] bg-[var(--surface-dark-raised)] text-sm text-[var(--ink-on-dark)] hover:border-white/25 transition-colors duration-150"
+              >
+                Book showroom visit
+              </Link>
             </div>
           </div>
 
-          <div>
-            <h4 className="font-bold text-white mb-4">Quick Links</h4>
-            <ul className="space-y-3">
+          <div className="lg:col-span-2">
+            <h4 className="text-sm font-medium text-[var(--ink-on-dark)] mb-4">
+              Navigation
+            </h4>
+            <ul className="space-y-2.5">
               {footerLinks.quickLinks.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="inline-flex items-center gap-1 text-gray-400 hover:text-amber-400 transition-colors text-sm group">
+                  <Link
+                    href={link.href}
+                    className="text-sm text-[var(--ink-on-dark-muted)] hover:text-[var(--ink-on-dark)] transition-colors duration-150"
+                  >
                     {link.label}
-                    <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div>
-            <h4 className="font-bold text-white mb-4">Categories</h4>
-            <ul className="space-y-3">
+          <div className="lg:col-span-2">
+            <h4 className="text-sm font-medium text-[var(--ink-on-dark)] mb-4">
+              Collections
+            </h4>
+            <ul className="space-y-2.5">
               {footerLinks.categories.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="inline-flex items-center gap-1 text-gray-400 hover:text-amber-400 transition-colors text-sm group">
+                  <Link
+                    href={link.href}
+                    className="text-sm text-[var(--ink-on-dark-muted)] hover:text-[var(--ink-on-dark)] transition-colors duration-150"
+                  >
                     {link.label}
-                    <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div>
-            <h4 className="font-bold text-white mb-4">Support</h4>
-            <ul className="space-y-3">
+          <div className="lg:col-span-2">
+            <h4 className="text-sm font-medium text-[var(--ink-on-dark)] mb-4">
+              Support
+            </h4>
+            <ul className="space-y-2.5">
               {footerLinks.support.map((link) => (
                 <li key={link.label}>
-                  <Link href={link.href} className="inline-flex items-center gap-1 text-gray-400 hover:text-amber-400 transition-colors text-sm group">
+                  <Link
+                    href={link.href}
+                    className="text-sm text-[var(--ink-on-dark-muted)] hover:text-[var(--ink-on-dark)] transition-colors duration-150"
+                  >
                     {link.label}
-                    <ArrowRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          <div className="col-span-2 lg:col-span-1">
-            <h4 className="font-bold text-white mb-4">Contact</h4>
-            <ul className="space-y-4 text-sm text-gray-400">
-              <li className="flex items-start gap-3">
-                <MapPin className="w-5 h-5 mt-0.5 shrink-0 text-amber-500" />
-                <span>{siteConfig.address.street}, {siteConfig.address.city}</span>
+          <div className="col-span-2 lg:col-span-3">
+            <h4 className="text-sm font-medium text-[var(--ink-on-dark)] mb-4">
+              Showroom
+            </h4>
+            <ul className="space-y-3 text-sm text-[var(--ink-on-dark-muted)]">
+              <li className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 mt-0.5 shrink-0" strokeWidth={1.5} />
+                <span>
+                  {siteConfig.address.street}, {siteConfig.address.city}
+                </span>
               </li>
-              <li className="flex items-center gap-3">
-                <Phone className="w-5 h-5 shrink-0 text-amber-500" />
-                <span>{siteConfig.contact.phone}</span>
+              <li className="flex items-center gap-2.5">
+                <Phone className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                <a
+                  href={`tel:${siteConfig.contact.phone.replace(/\s+/g, "")}`}
+                  className="hover:text-[var(--ink-on-dark)] transition-colors duration-150 tabular-nums"
+                >
+                  {siteConfig.contact.phone}
+                </a>
               </li>
-              <li className="flex items-center gap-3">
-                <Mail className="w-5 h-5 shrink-0 text-amber-500" />
-                <span>{siteConfig.contact.email}</span>
+              <li className="flex items-center gap-2.5">
+                <Mail className="w-4 h-4 shrink-0" strokeWidth={1.5} />
+                <a
+                  href={`mailto:${siteConfig.contact.email}`}
+                  className="hover:text-[var(--ink-on-dark)] transition-colors duration-150 break-all"
+                >
+                  {siteConfig.contact.email}
+                </a>
               </li>
             </ul>
-            <Link
-              href="/contact"
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 text-gray-900 font-semibold rounded-lg hover:from-amber-400 hover:to-amber-500 transition-all mt-6 shadow-lg shadow-amber-500/25"
-            >
-              Get in Touch <ArrowRight className="w-4 h-4" />
-            </Link>
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-gray-500">© {new Date().getFullYear()} SS Furniture. All rights reserved.</p>
-          <div className="flex gap-6 text-sm text-gray-500">
-            <Link href="/privacy" className="px-3 py-1.5 rounded-lg hover:bg-white/5 hover:text-white transition-all">Privacy Policy</Link>
-            <Link href="/contact" className="px-3 py-1.5 rounded-lg hover:bg-white/5 hover:text-white transition-all">Terms of Service</Link>
-            <Link href="/contact" className="px-3 py-1.5 rounded-lg hover:bg-white/5 hover:text-white transition-all">Refund Policy</Link>
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--ink-on-dark-muted)]">
+          <p>© {new Date().getFullYear()} {siteConfig.name}. All rights reserved.</p>
+          <div className="flex items-center gap-6">
+            <Link
+              href="/privacy"
+              className="hover:text-[var(--ink-on-dark)] transition-colors duration-150"
+            >
+              Privacy policy
+            </Link>
+            <Link
+              href="/contact"
+              className="hover:text-[var(--ink-on-dark)] transition-colors duration-150"
+            >
+              Terms of service
+            </Link>
+            <Link
+              href="/contact"
+              className="hover:text-[var(--ink-on-dark)] transition-colors duration-150"
+            >
+              Refund policy
+            </Link>
           </div>
         </div>
       </div>

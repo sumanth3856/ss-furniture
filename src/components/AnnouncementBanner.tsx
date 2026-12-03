@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, Truck } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 interface AnnouncementBannerProps {
   message?: string;
@@ -11,18 +11,18 @@ interface AnnouncementBannerProps {
   linkHref?: string;
 }
 
-export default function AnnouncementBanner({ 
-  message = "Free shipping on orders over $999 | Use code WELCOME10 for 10% off",
-  linkText,
-  linkHref = "/products"
+export default function AnnouncementBanner({
+  message = "Complimentary delivery on orders above ₹15,000 · Code WELCOME10 for 10% off your first order",
+  linkText = "Browse catalog",
+  linkHref = "/products",
 }: AnnouncementBannerProps) {
+  const pathname = usePathname();
   const [isVisible, setIsVisible] = useState(false);
-  const [isDismissed, setIsDismissed] = useState(false);
 
   useEffect(() => {
     const dismissed = sessionStorage.getItem("announcement-dismissed");
     if (!dismissed) {
-      const timer = setTimeout(() => setIsVisible(true), 100);
+      const timer = setTimeout(() => setIsVisible(true), 0);
       return () => clearTimeout(timer);
     }
   }, []);
@@ -30,48 +30,35 @@ export default function AnnouncementBanner({
   const handleDismiss = () => {
     setIsVisible(false);
     sessionStorage.setItem("announcement-dismissed", "true");
-    setTimeout(() => setIsDismissed(true), 300);
   };
 
-  if (isDismissed) return null;
+  if (pathname.startsWith("/admin") || !isVisible) return null;
 
   return (
-    <AnimatePresence>
-      {isVisible && (
-        <motion.div
-          initial={{ height: 0, opacity: 0 }}
-          animate={{ height: "auto", opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.3 }}
-          className="overflow-hidden bg-[#1A1A1A]"
+    <div className="bg-[var(--surface-dark)] text-[var(--ink-on-dark)] border-b border-[var(--border-dark)]">
+      <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-center gap-3">
+        <p className="text-xs text-[var(--ink-on-dark-muted)] truncate pr-6">
+          <span className="text-[var(--ink-on-dark)]">{message}</span>
+          {linkText && (
+            <>
+              <span className="mx-2 text-white/30">·</span>
+              <Link
+                href={linkHref}
+                className="text-[var(--ink-on-dark)] underline underline-offset-4 decoration-white/30 hover:decoration-white transition-colors duration-150"
+              >
+                {linkText}
+              </Link>
+            </>
+          )}
+        </p>
+        <button
+          onClick={handleDismiss}
+          className="absolute right-3 sm:right-6 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-[var(--ink-on-dark-muted)] hover:text-[var(--ink-on-dark)] hover:bg-white/5 transition-colors duration-150"
+          aria-label="Dismiss announcement"
         >
-          <div className="relative">
-            <div className="max-w-7xl mx-auto px-4 py-3">
-              <div className="flex items-center justify-center gap-2 text-center">
-                <Truck className="w-4 h-4 text-[#C9A96E] hidden sm:block" />
-                <p className="text-sm text-white">
-                  {message}
-                </p>
-                {linkText && (
-                  <Link
-                    href={linkHref}
-                    className="text-sm font-medium text-[#C9A96E] hover:text-[#D4B87A] transition-colors underline underline-offset-2"
-                  >
-                    {linkText}
-                  </Link>
-                )}
-              </div>
-            </div>
-            <button
-              onClick={handleDismiss}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full hover:bg-white/10 transition-colors"
-              aria-label="Dismiss announcement"
-            >
-              <X className="w-4 h-4 text-white/70 hover:text-white" />
-            </button>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          <X className="w-3.5 h-3.5" strokeWidth={1.5} />
+        </button>
+      </div>
+    </div>
   );
 }

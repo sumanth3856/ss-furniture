@@ -3,16 +3,14 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
-import { 
+import {
   X,
   Eye,
-  Shield,
   LogOut,
   Menu,
   LayoutDashboard,
   Package,
-  ClipboardList
+  ClipboardList,
 } from "lucide-react";
 import Logo from "@/components/Logo";
 
@@ -34,13 +32,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const pathname = usePathname();
 
   useEffect(() => {
-    const initAuth = () => {
-      const auth = sessionStorage.getItem("ss_admin_auth");
-      if (auth === "true") {
+    const timer = setTimeout(() => {
+      if (sessionStorage.getItem("ss_admin_auth") === "true") {
         setIsAuthenticated(true);
       }
-    };
-    initAuth();
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
 
   const handleLogin = (e: React.FormEvent) => {
@@ -63,300 +60,209 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
   if (!isAuthenticated) {
     return (
-      <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="w-full max-w-sm"
-        >
-          <div className="bg-white rounded-3xl p-8 shadow-xl border border-slate-200">
-            <div className="flex items-center justify-center mb-6 mx-auto">
-              <Logo size="lg" variant="admin" />
-            </div>
-
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Access Password
-                </label>
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:ring-slate-400 focus:border-slate-300 outline-none transition-all"
-                  placeholder="Enter your password"
-                  autoComplete="current-password"
-                />
-              </div>
-
-              <AnimatePresence>
-                {error && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="p-3 bg-red-50 border border-red-200 rounded-xl text-red-600 text-sm flex items-center gap-2"
-                  >
-                    <X className="w-4 h-4" />
-                    {error}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-
-              <motion.button
-                type="submit"
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="w-full py-3.5 bg-slate-900 text-white font-medium rounded-xl hover:bg-slate-800 transition-all"
-              >
-                Sign In
-              </motion.button>
-            </form>
-
-            <div className="flex items-center justify-center gap-2 mt-6 pt-4 border-t border-slate-100">
-              <span className="w-2 h-2 bg-emerald-500 rounded-full" />
-              <p className="text-xs text-slate-400 font-medium">
-                Protected by secure authentication
-              </p>
-            </div>
+      <div className="min-h-screen bg-[var(--admin-bg)] text-[var(--admin-ink)] flex items-center justify-center p-4">
+        <div className="w-full max-w-sm bg-[var(--admin-surface)] rounded-2xl p-6 sm:p-8 border border-[var(--admin-border)] shadow-[0_8px_24px_rgba(0,0,0,0.04)]">
+          <div className="flex items-center justify-between mb-6 pb-5 border-b border-[var(--admin-border)]">
+            <Logo size="md" variant="admin" />
+            <span className="font-mono text-xs text-[var(--admin-muted)]">
+              Admin
+            </span>
           </div>
-        </motion.div>
+
+          <form onSubmit={handleLogin} className="space-y-4">
+            <div>
+              <label
+                htmlFor="admin-password"
+                className="block text-xs font-medium text-[var(--admin-secondary)] mb-1.5"
+              >
+                Access password
+              </label>
+              <input
+                id="admin-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full h-10 px-3.5 bg-[var(--admin-bg)] border border-[var(--admin-border)] rounded-lg text-sm text-[var(--admin-ink)] placeholder:text-[var(--admin-muted)] focus:border-[var(--admin-ink)] focus:outline-none transition-colors duration-150"
+                placeholder="Password"
+                autoComplete="current-password"
+              />
+            </div>
+
+            {error && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-[#dc2626] text-xs flex items-center gap-2">
+                <X className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="w-full h-10 bg-[var(--admin-ink)] text-white text-sm font-medium rounded-lg hover:bg-black transition-colors duration-150"
+            >
+              Sign in
+            </button>
+          </form>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-100 flex">
-      <aside className="hidden lg:flex lg:flex-col lg:w-72 lg:bg-white lg:border-r lg:border-slate-200 lg:fixed lg:inset-y-0">
-        <div className="p-6 border-b border-slate-100">
-          <div className="flex items-center justify-between">
-            <Logo size="md" variant="admin" />
-            <div className="flex items-center gap-2 px-2.5 py-1 bg-emerald-50 rounded-full">
-              <span className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-              <p className="text-xs text-emerald-700 font-medium">Live</p>
-            </div>
-          </div>
+    <div className="min-h-screen bg-[var(--admin-bg)] text-[var(--admin-ink)] flex">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:bg-[var(--admin-surface)] lg:border-r lg:border-[var(--admin-border)] lg:fixed lg:inset-y-0">
+        <div className="h-16 px-5 border-b border-[var(--admin-border)] flex items-center justify-between">
+          <Logo size="md" variant="admin" />
+          <span className="font-mono text-xs text-[var(--admin-muted)]">
+            Admin
+          </span>
         </div>
 
         <div className="p-4 flex-1">
+          <p className="px-2.5 mb-2 text-xs text-[var(--admin-muted)]">
+            Workspace
+          </p>
           <nav className="space-y-1">
-            {navItems.map((item, index) => {
+            {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = pathname === item.href;
-              const iconColors: Record<string, string> = {
-                "/admin": "bg-blue-500",
-                "/admin/products": "bg-emerald-500",
-                "/admin/orders": "bg-amber-500",
-              };
-              const borderColors: Record<string, string> = {
-                "/admin": "border-blue-500",
-                "/admin/products": "border-emerald-500",
-                "/admin/orders": "border-amber-500",
-              };
-              const iconBg = iconColors[item.href] || "bg-slate-500";
-              const borderColor = borderColors[item.href] || "border-indigo-500";
               return (
-                <motion.div
+                <Link
                   key={item.href}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: index * 0.1 }}
+                  href={item.href}
+                  className={`h-9 px-2.5 rounded-lg flex items-center gap-2.5 text-sm transition-colors duration-150 ${
+                    isActive
+                      ? "bg-[var(--admin-raised)] text-[var(--admin-ink)] font-medium"
+                      : "text-[var(--admin-secondary)] hover:text-[var(--admin-ink)] hover:bg-[var(--admin-bg)]"
+                  }`}
                 >
-                  <Link
-                    href={item.href}
-                    className={`
-                      relative flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-300 overflow-hidden
-                      ${isActive 
-                        ? `bg-slate-50 text-slate-900` 
-                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                      }
-                    `}
-                  >
-                    {isActive && (
-                      <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${borderColor} rounded-r-full`} />
-                    )}
-                    <div className={`w-9 h-9 rounded-xl ${iconBg} flex items-center justify-center ${isActive ? "" : "opacity-70"}`}>
-                      <Icon className="w-5 h-5 text-white" />
-                    </div>
-                    <span className={`font-medium ${isActive ? "font-semibold" : ""}`}>{item.label}</span>
-                    {isActive && (
-                      <div className="ml-auto">
-                        <div className={`w-2 h-2 rounded-full bg-current opacity-60`} />
-                      </div>
-                    )}
-                  </Link>
-                </motion.div>
+                  <Icon
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive
+                        ? "text-[var(--admin-ink)]"
+                        : "text-[var(--admin-muted)]"
+                    }`}
+                    strokeWidth={1.5}
+                  />
+                  <span>{item.label}</span>
+                </Link>
               );
             })}
           </nav>
         </div>
 
-        <div className="mt-auto p-4 space-y-2 border-t border-slate-100">
+        <div className="p-4 space-y-1 border-t border-[var(--admin-border)]">
           <Link
             href="/"
             target="_blank"
-            className="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-all duration-300"
+            className="h-9 px-2.5 rounded-lg flex items-center gap-2.5 text-sm text-[var(--admin-secondary)] hover:text-[var(--admin-ink)] hover:bg-[var(--admin-bg)] transition-colors duration-150"
           >
-            <Eye className="w-5 h-5" />
-            <span className="font-medium">View Store</span>
+            <Eye className="w-4 h-4 text-[var(--admin-muted)]" strokeWidth={1.5} />
+            <span>View store</span>
           </Link>
           <button
             onClick={handleLogout}
-            className="flex items-center gap-3 px-4 py-3 w-full rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50 transition-all duration-300"
+            className="h-9 px-2.5 w-full rounded-lg flex items-center gap-2.5 text-sm text-[var(--admin-secondary)] hover:text-[#dc2626] hover:bg-red-50/60 transition-colors duration-150"
           >
-            <LogOut className="w-5 h-5" />
-            <span className="font-medium">Sign Out</span>
+            <LogOut className="w-4 h-4" strokeWidth={1.5} />
+            <span>Sign out</span>
           </button>
         </div>
       </aside>
 
-      <div className="flex-1 lg:ml-72">
-        <div className="lg:hidden fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-40">
-          <div className="flex items-center justify-between px-4 py-3">
+      {/* Main Column */}
+      <div className="flex-1 lg:ml-64 min-w-0">
+        <div className="lg:hidden sticky top-0 bg-[var(--admin-surface)] border-b border-[var(--admin-border)] z-40">
+          <div className="flex items-center justify-between px-4 h-14">
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setSidebarOpen(true)}
-                className="p-2.5 bg-indigo-500 text-white rounded-xl hover:bg-indigo-600 transition-all"
+                className="h-9 w-9 inline-flex items-center justify-center rounded-lg border border-[var(--admin-border)] text-[var(--admin-ink)] hover:bg-[var(--admin-raised)] transition-colors duration-150"
+                aria-label="Open menu"
               >
-                <Menu className="w-5 h-5" />
+                <Menu className="w-4 h-4" strokeWidth={1.5} />
               </button>
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 bg-indigo-500 rounded-xl flex items-center justify-center">
-                  <Shield className="w-4 h-4 text-white" />
-                </div>
-                <span className="font-bold text-lg text-slate-900">Admin</span>
-              </div>
+              <span className="text-sm font-medium text-[var(--admin-ink)]">
+                SS Furniture Admin
+              </span>
             </div>
             <button
               onClick={handleLogout}
-              className="p-2.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all"
+              className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-[var(--admin-muted)] hover:text-[#dc2626] hover:bg-red-50/60 transition-colors duration-150"
+              aria-label="Sign out"
             >
-              <LogOut className="w-5 h-5" />
+              <LogOut className="w-4 h-4" strokeWidth={1.5} />
             </button>
           </div>
         </div>
 
-        <div className="p-4 pt-16 lg:pt-6">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={pathname}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
-            >
-              {children}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+        <div className="max-w-[1440px] mx-auto p-6 lg:p-8">{children}</div>
       </div>
 
-      <AnimatePresence>
-        {sidebarOpen && (
-          <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 lg:hidden"
-              onClick={() => setSidebarOpen(false)}
-            />
-            <motion.div
-              initial={{ opacity: 0, x: -100 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -100 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="fixed top-0 left-0 bottom-0 w-80 bg-white shadow-2xl z-50 lg:hidden border-r border-slate-200"
-            >
-              <div className="p-5 border-b border-slate-100">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-11 h-11 bg-indigo-500 rounded-xl flex items-center justify-center">
-                      <Shield className="w-5 h-5 text-white" />
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-slate-900">Menu</h3>
-                      <p className="text-xs text-slate-500">Navigation</p>
-                    </div>
-                  </div>
-                  <button
-                    onClick={() => setSidebarOpen(false)}
-                    className="p-2.5 text-slate-400 hover:text-slate-900 hover:bg-slate-100 rounded-xl transition-all"
-                  >
-                    <X className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-              <div className="p-4">
-                <nav className="space-y-1">
-                  {navItems.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = pathname === item.href;
-                    const iconColors: Record<string, string> = {
-                      "/admin": "bg-blue-500",
-                      "/admin/products": "bg-emerald-500",
-                      "/admin/orders": "bg-amber-500",
-                    };
-                    const borderColors: Record<string, string> = {
-                      "/admin": "border-blue-500",
-                      "/admin/products": "border-emerald-500",
-                      "/admin/orders": "border-amber-500",
-                    };
-                    const iconBg = iconColors[item.href] || "bg-slate-500";
-                    const borderColor = borderColors[item.href] || "border-indigo-500";
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setSidebarOpen(false)}
-                        className={`
-                          relative flex items-center gap-3 px-4 py-3.5 rounded-xl transition-all duration-300 overflow-hidden
-                          ${isActive 
-                            ? "bg-slate-50 text-slate-900" 
-                            : "text-slate-600 hover:text-slate-900 hover:bg-slate-50"
-                          }
-                        `}
-                      >
-                        {isActive && (
-                          <div className={`absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b ${borderColor} rounded-r-full`} />
-                        )}
-                        <div className={`w-9 h-9 rounded-xl ${iconBg} flex items-center justify-center ${isActive ? "" : "opacity-70"}`}>
-                          <Icon className="w-5 h-5 text-white" />
-                        </div>
-                        <span className={`font-medium ${isActive ? "font-semibold" : ""}`}>{item.label}</span>
-                        {isActive && (
-                          <div className="ml-auto">
-                            <div className="w-2 h-2 rounded-full bg-current opacity-60" />
-                          </div>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </nav>
-              </div>
-              <div className="absolute bottom-6 left-4 right-4 space-y-1">
-                <div className="h-px bg-slate-100 mb-4" />
-                <Link
-                  href="/"
-                  target="_blank"
-                  className="flex items-center gap-3 px-4 py-3 text-slate-500 hover:text-slate-900 hover:bg-slate-50 rounded-xl transition-all"
-                >
-                  <Eye className="w-5 h-5" />
-                  <span className="font-medium">View Store</span>
-                </Link>
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center gap-3 px-4 py-3 w-full text-red-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition-all"
-                >
-                  <LogOut className="w-5 h-5" />
-                  <span className="font-medium">Sign Out</span>
-                </button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      {/* Mobile Drawer */}
+      {sidebarOpen && (
+        <>
+          <div
+            className="fixed inset-0 bg-black/40 z-50 lg:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <div className="fixed top-0 left-0 bottom-0 w-72 bg-[var(--admin-surface)] z-50 lg:hidden border-r border-[var(--admin-border)] flex flex-col">
+            <div className="h-14 px-4 border-b border-[var(--admin-border)] flex items-center justify-between">
+              <Logo size="sm" variant="admin" />
+              <button
+                onClick={() => setSidebarOpen(false)}
+                className="h-8 w-8 inline-flex items-center justify-center rounded-lg text-[var(--admin-muted)] hover:text-[var(--admin-ink)]"
+                aria-label="Close menu"
+              >
+                <X className="w-4 h-4" strokeWidth={1.5} />
+              </button>
+            </div>
+            <div className="p-4 flex-1">
+              <nav className="space-y-1">
+                {navItems.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setSidebarOpen(false)}
+                      className={`h-9 px-2.5 rounded-lg flex items-center gap-2.5 text-sm transition-colors duration-150 ${
+                        isActive
+                          ? "bg-[var(--admin-raised)] text-[var(--admin-ink)] font-medium"
+                          : "text-[var(--admin-secondary)] hover:text-[var(--admin-ink)]"
+                      }`}
+                    >
+                      <Icon
+                        className="w-4 h-4 text-[var(--admin-muted)]"
+                        strokeWidth={1.5}
+                      />
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+            <div className="p-4 space-y-1 border-t border-[var(--admin-border)]">
+              <Link
+                href="/"
+                target="_blank"
+                className="h-9 px-2.5 rounded-lg flex items-center gap-2.5 text-sm text-[var(--admin-secondary)] hover:text-[var(--admin-ink)]"
+              >
+                <Eye className="w-4 h-4 text-[var(--admin-muted)]" strokeWidth={1.5} />
+                <span>View store</span>
+              </Link>
+              <button
+                onClick={handleLogout}
+                className="h-9 px-2.5 w-full rounded-lg flex items-center gap-2.5 text-sm text-[#dc2626]"
+              >
+                <LogOut className="w-4 h-4" strokeWidth={1.5} />
+                <span>Sign out</span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

@@ -47,16 +47,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     info: Info,
   };
 
-  const colors = {
-    success: "bg-green-50 border-green-200 text-green-800",
-    error: "bg-red-50 border-red-200 text-red-800",
-    info: "bg-blue-50 border-blue-200 text-blue-800",
-  };
-
   const iconColors = {
-    success: "text-green-500",
-    error: "text-red-500",
-    info: "text-blue-500",
+    success: "text-[var(--positive)]",
+    error: "text-[var(--negative)]",
+    info: "text-[var(--accent)]",
   };
 
   return (
@@ -69,23 +63,26 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             return (
               <motion.div
                 key={toast.id}
-                initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.95 }}
-                transition={{ duration: 0.2 }}
-                className={`pointer-events-auto ${colors[toast.type]} border rounded-xl p-4 shadow-lg backdrop-blur-sm`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-auto bg-[var(--surface)] border border-[var(--border-strong)] text-[var(--ink)] rounded-xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
                 role="alert"
                 aria-live="polite"
               >
                 <div className="flex items-start gap-3">
-                  <Icon className={`w-5 h-5 ${iconColors[toast.type]} shrink-0 mt-0.5`} />
+                  <Icon
+                    className={`w-4 h-4 ${iconColors[toast.type]} shrink-0 mt-0.5`}
+                    strokeWidth={1.5}
+                  />
                   <p className="text-sm font-medium flex-1">{toast.message}</p>
                   <button
                     onClick={() => dismissToast(toast.id)}
-                    className="shrink-0 p-1 hover:bg-black/5 rounded-lg transition-colors"
+                    className="shrink-0 p-1 text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)] rounded-md transition-colors duration-150"
                     aria-label="Dismiss"
                   >
-                    <X className="w-4 h-4" />
+                    <X className="w-4 h-4" strokeWidth={1.5} />
                   </button>
                 </div>
               </motion.div>

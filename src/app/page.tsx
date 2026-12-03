@@ -1,426 +1,544 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { ArrowRight, Sofa, UtensilsCrossed, Armchair, Bed, Lamp, Truck, ShieldCheck, RefreshCw, Headphones, Star, ChevronRight, BadgeCheck, Heart, ShoppingBag, Award, TrendingUp, Quote, MapPin, Mail, Clock, Phone, Grid3X3, Timer } from "lucide-react";
+import {
+  ArrowRight,
+  Truck,
+  ShieldCheck,
+  RefreshCw,
+  Headphones,
+  Star,
+  MapPin,
+  Mail,
+  Clock,
+  Phone,
+} from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import Footer from "@/components/Footer";
 import { products } from "@/lib/data";
 import { siteConfig } from "@/lib/config";
 
-const categories = [
-  { name: "Sofas", icon: Sofa, image: "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1200&q=80", count: 12, color: "from-amber-500 to-orange-600" },
-  { name: "Dining", icon: UtensilsCrossed, image: "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=1200&q=80", count: 8, color: "from-emerald-500 to-teal-600" },
-  { name: "Seating", icon: Armchair, image: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=1200&q=80", count: 15, color: "from-violet-500 to-purple-600" },
-  { name: "Bedroom", icon: Bed, image: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1200&q=80", count: 10, color: "from-blue-500 to-indigo-600" },
-  { name: "Lighting", icon: Lamp, image: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?w=1200&q=80", count: 20, color: "from-yellow-500 to-amber-600" },
+const showcaseCollections = [
+  {
+    name: "Sofas",
+    categoryQuery: "Sofas",
+    image:
+      "https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1400&q=85",
+    count: 12,
+    note: "Full-grain leather and deep-seated sectionals",
+  },
+  {
+    name: "Dining",
+    categoryQuery: "Tables",
+    image:
+      "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=1400&q=85",
+    count: 8,
+    note: "Hand-finished walnut and solid oak tables",
+  },
+  {
+    name: "Seating",
+    categoryQuery: "Chairs",
+    image:
+      "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=1400&q=85",
+    count: 15,
+    note: "Accent armchairs, dining chairs, and studio seating",
+  },
+  {
+    name: "Bedroom",
+    categoryQuery: "Bedroom",
+    image:
+      "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1400&q=85",
+    count: 10,
+    note: "Low-profile platform beds and wardrobe systems",
+  },
+  {
+    name: "Lighting",
+    categoryQuery: "Lighting",
+    image:
+      "https://images.unsplash.com/photo-1524484485831-a92ffc0de03f?w=1400&q=85",
+    count: 20,
+    note: "Sculptural brass floor lamps and pendant clusters",
+  },
 ];
 
 const features = [
-  { icon: Truck, title: "Free Delivery", desc: "On orders above ₹15,000", color: "bg-blue-50 text-blue-600" },
-  { icon: ShieldCheck, title: "10-Year Warranty", desc: "Full coverage included", color: "bg-green-50 text-green-600" },
-  { icon: RefreshCw, title: "Easy Returns", desc: "30-day hassle-free", color: "bg-purple-50 text-purple-600" },
-  { icon: Headphones, title: "Expert Support", desc: "Design consultants", color: "bg-orange-50 text-orange-600" },
+  {
+    icon: Truck,
+    title: "Free delivery",
+    desc: "Complimentary delivery on orders above ₹15,000",
+  },
+  {
+    icon: ShieldCheck,
+    title: "10-year warranty",
+    desc: "Full structural and joinery coverage included",
+  },
+  {
+    icon: RefreshCw,
+    title: "Easy returns",
+    desc: "30-day return window from delivery",
+  },
+  {
+    icon: Headphones,
+    title: "Expert support",
+    desc: "One-on-one guidance from showroom consultants",
+  },
 ];
 
 const stats = [
-  { value: "25+", label: "Years Experience", icon: Award },
-  { value: "50K+", label: "Happy Customers", icon: Heart },
-  { value: "500+", label: "Products", icon: ShoppingBag },
-  { value: "4.9", label: "Avg Rating", icon: Star },
+  { value: "25+", label: "Years experience" },
+  { value: "50K+", label: "Happy customers" },
+  { value: "500+", label: "Products" },
+  { value: "4.9", label: "Average rating" },
 ];
 
 const testimonials = [
-  { name: "Priya Sharma", role: "Interior Designer, Mumbai", text: "SS Furniture has transformed my clients' homes with their stunning collections. Exceptional quality and service!", rating: 5, avatar: "PS" },
-  { name: "Rajesh Kumar", role: "Homeowner, Bangalore", text: "The craftsmanship is outstanding. Every piece feels premium and the delivery was seamless.", rating: 5, avatar: "RK" },
-  { name: "Anita Desai", role: "Architect, Hyderabad", text: "I've recommended SS Furniture to over 50 clients. Their attention to detail is remarkable.", rating: 5, avatar: "AD" },
+  {
+    name: "Priya Sharma",
+    role: "Interior Designer, Mumbai",
+    text: "SS Furniture has transformed my clients' homes with their collections. Exceptional quality and attentive service from start to finish.",
+    rating: 5,
+    initials: "PS",
+  },
+  {
+    name: "Rajesh Kumar",
+    role: "Homeowner, Bangalore",
+    text: "The craftsmanship is outstanding. Every piece feels grounded in solid material, and the delivery crew handled installation cleanly.",
+    rating: 5,
+    initials: "RK",
+  },
+  {
+    name: "Anita Desai",
+    role: "Architect, Hyderabad",
+    text: "I have recommended SS Furniture to over 50 clients. Their attention to proportion, finish, and detail is consistently reliable.",
+    rating: 5,
+    initials: "AD",
+  },
 ];
 
 const featuredProducts = products.slice(0, 6);
 
 export default function HomePage() {
-  const [currentSlide, setCurrentSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const [currentTestimonial, setCurrentTestimonial] = useState(0);
-
-  const totalSlides = categories.length;
-
-  useEffect(() => {
-    if (isPaused) return;
-    const interval = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % totalSlides);
-    }, 5000);
-    return () => clearInterval(interval);
-  }, [isPaused, totalSlides]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTestimonial((prev) => (prev + 1) % testimonials.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, []);
+  const [activeCollection, setActiveCollection] = useState(0);
+  const current = showcaseCollections[activeCollection];
 
   return (
-    <div className="overflow-x-hidden">
-      {/* PREMIUM CAROUSEL SECTION */}
-      <section className="relative h-[60vh] sm:h-[70vh] md:h-[80vh] overflow-hidden">
-        {/* Background Slides */}
-        <div className="absolute inset-0">
-          {categories.map((cat, i) => (
-            <div
-              key={cat.name}
-              className={`absolute inset-0 transition-opacity duration-700 ${i === currentSlide ? "opacity-100" : "opacity-0"}`}
-            >
-              <Image 
-                src={cat.image} 
-                alt={cat.name} 
-                fill 
-                priority={i === 0}
+    <div className="bg-[var(--bg)] text-[var(--ink)]">
+      {/* HERO */}
+      <section className="pt-10 pb-16 lg:pt-16 lg:pb-24 px-6 lg:px-8 border-b border-[var(--border)]">
+        <div className="max-w-[1440px] mx-auto grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-5 space-y-6">
+            <p className="text-xs font-medium text-[var(--accent)]">
+              SS Furniture · MG Road, Vijayawada
+            </p>
+
+            <h1 className="font-serif text-4xl sm:text-5xl lg:text-[56px] font-medium text-[var(--ink)] leading-[1.06] tracking-[-0.025em]">
+              Furniture proportioned for quiet, enduring rooms
+            </h1>
+
+            <p className="text-base text-[var(--ink-secondary)] leading-relaxed max-w-md">
+              Handcrafted sofas, solid walnut dining tables, seating, bedroom frames, and architectural lighting curated for modern Indian homes.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href="/products"
+                className="h-11 px-5 inline-flex items-center gap-2 rounded-lg bg-[var(--ink)] text-[var(--surface)] text-sm font-medium hover:bg-[var(--ink)]/90 transition-colors duration-150"
+              >
+                Shop catalog
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+              </Link>
+              <Link
+                href="/contact"
+                className="h-11 px-5 inline-flex items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-raised)] transition-colors duration-150"
+              >
+                Visit showroom
+              </Link>
+            </div>
+
+            <div className="pt-6 border-t border-[var(--border)] grid grid-cols-4 gap-4">
+              {stats.map((stat) => (
+                <div key={stat.label}>
+                  <p className="font-mono text-xl font-medium text-[var(--ink)] tabular-nums leading-none">
+                    {stat.value}
+                  </p>
+                  <p className="text-xs text-[var(--ink-muted)] mt-1.5">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 space-y-4">
+            <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--surface-raised)]">
+              <Image
+                src={current.image}
+                alt={`${current.name} collection`}
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 58vw"
                 className="object-cover"
               />
-            </div>
-          ))}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/70 via-black/40 to-black/80" />
-        </div>
-
-        {/* Content Overlay */}
-        <div className="absolute inset-0 flex flex-col justify-end pb-16 sm:pb-20 md:pb-24">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-            <motion.div
-              key={currentSlide}
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1 sm:py-1.5 bg-white/10 backdrop-blur-md rounded-full border border-white/20 mb-3 sm:mb-4">
-                <BadgeCheck className="w-3 h-3 sm:w-4 sm:h-4 text-amber-400" />
-                <span className="text-white/90 text-[10px] sm:text-xs font-medium uppercase tracking-wider">Featured</span>
-              </div>
-              
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-2 sm:mb-3 leading-tight">
-                {categories[currentSlide].name}
-              </h2>
-              
-              <p className="text-sm sm:text-base md:text-lg text-white/70 mb-4 sm:mb-6 max-w-md">
-                Premium {categories[currentSlide].name.toLowerCase()} collection crafted with exceptional quality.
-              </p>
-              
-              <Link 
-                href="/products" 
-                className="group inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 bg-white text-gray-900 font-semibold rounded-full hover:bg-gray-100 transition-all text-sm sm:text-base"
-              >
-                Shop Now
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </Link>
-            </motion.div>
-
-            {/* Slide Indicators */}
-            <div className="flex items-center justify-start gap-2 sm:gap-3 mt-6 sm:mt-8">
-              {categories.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrentSlide(i)}
-                  onMouseEnter={() => setIsPaused(true)}
-                  onMouseLeave={() => setIsPaused(false)}
-                  onTouchStart={() => setIsPaused(true)}
-                  className={`h-1 rounded-full transition-all duration-300 ${
-                    i === currentSlide 
-                      ? "w-8 sm:w-10 md:w-12 bg-white" 
-                      : "w-6 sm:w-8 bg-white/40 hover:bg-white/60"
-                  }`}
-                  aria-label={`Go to slide ${i + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Category Pills */}
-        <div className="absolute bottom-0 left-0 right-0 bg-black/50 backdrop-blur-sm">
-          <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 lg:px-8">
-            <div className="flex items-center justify-start gap-1.5 sm:gap-2 py-2 sm:py-3 overflow-x-auto scrollbar-hide">
-              {categories.map((cat, i) => (
-                <button
-                  key={cat.name}
-                  onClick={() => { setCurrentSlide(i); setIsPaused(true); }}
-                  onMouseEnter={() => setIsPaused(true)}
-                  onMouseLeave={() => setIsPaused(false)}
-                  onTouchStart={() => setIsPaused(true)}
-                  className={`flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-full whitespace-nowrap transition-all duration-300 text-xs sm:text-sm ${
-                    i === currentSlide
-                      ? "bg-white text-gray-900"
-                      : "bg-white/10 text-white hover:bg-white/20"
-                  }`}
-                >
-                  <cat.icon className="w-3 h-3 sm:w-4 sm:h-4" />
-                  <span className="font-medium">{cat.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* STATS BAR */}
-      <section className="bg-gray-900 py-4 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-            {stats.map((stat) => (
-              <div key={stat.label} className="text-center">
-                <div className="flex items-center justify-center gap-2 mb-0.5">
-                  <stat.icon className="w-4 h-4 text-amber-400" />
-                  <span className="text-xl md:text-2xl font-bold text-white">{stat.value}</span>
+              <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6 bg-gradient-to-t from-black/70 via-black/25 to-transparent flex items-end justify-between gap-4">
+                <div>
+                  <p className="text-xs text-white/75 mb-1">
+                    {current.count} pieces
+                  </p>
+                  <p className="font-serif text-xl sm:text-2xl font-medium text-white leading-tight">
+                    {current.name} — {current.note}
+                  </p>
                 </div>
-                <p className="text-xs md:text-sm text-gray-400">{stat.label}</p>
+                <Link
+                  href={`/products?category=${encodeURIComponent(current.categoryQuery)}`}
+                  className="shrink-0 h-9 px-3.5 inline-flex items-center gap-1.5 rounded-lg bg-[var(--surface)] text-[var(--ink)] text-xs font-medium hover:bg-[var(--surface-raised)] transition-colors duration-150"
+                >
+                  Explore
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.5} />
+                </Link>
               </div>
-            ))}
+            </div>
+
+            <div
+              className="flex items-center gap-2 overflow-x-auto pb-1"
+              role="tablist"
+              aria-label="Hero room categories"
+            >
+              {showcaseCollections.map((col, idx) => {
+                const isActive = idx === activeCollection;
+                return (
+                  <button
+                    key={col.name}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setActiveCollection(idx)}
+                    className={`h-9 px-3.5 rounded-lg text-sm whitespace-nowrap transition-colors duration-150 border ${
+                      isActive
+                        ? "bg-[var(--ink)] text-[var(--surface)] border-[var(--ink)] font-medium"
+                        : "bg-[var(--surface)] text-[var(--ink-secondary)] border-[var(--border)] hover:border-[var(--border-strong)] hover:text-[var(--ink)]"
+                    }`}
+                  >
+                    {col.name}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* CATEGORIES SHOWCASE */}
-      <section className="py-10 md:py-12 px-4 sm:px-6 lg:px-8 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-6 md:mb-8">
+      {/* COLLECTIONS — Varied editorial rhythm */}
+      <section className="py-16 lg:py-20 px-6 lg:px-8 bg-[var(--surface)] border-b border-[var(--border)]">
+        <div className="max-w-[1440px] mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 rounded-full mb-2">
-                <Grid3X3 className="w-3 h-3 text-amber-600" />
-                <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Collections</span>
-              </div>
-              <h2 className="text-xl md:text-2xl font-bold text-gray-900">Browse by Category</h2>
+              <p className="text-xs font-medium text-[var(--accent)] mb-2">
+                Collections
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[var(--ink)] leading-[1.15]">
+                Browse by room
+              </h2>
             </div>
-            <Link 
-              href="/products" 
-              className="hidden md:flex items-center gap-2 text-gray-600 hover:text-gray-900 font-medium transition-colors text-sm"
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink)] hover:text-[var(--accent)] transition-colors duration-150"
             >
-              View All
-              <ArrowRight className="w-4 h-4" />
+              View all pieces
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
-            {categories.map((cat) => (
-              <Link key={cat.name} href="/products" className="group block">
-                <div className="relative aspect-[3/4] rounded-xl md:rounded-2xl overflow-hidden shadow-md">
-                  <Image 
-                    src={cat.image} 
-                    alt={cat.name} 
-                    fill 
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw" 
-                    className="object-cover transition-transform duration-500 group-hover:scale-105" 
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                  
-                  <div className="absolute inset-x-0 bottom-0 p-3 md:p-4">
-                    <div className={`w-6 h-6 md:w-8 md:h-8 rounded-lg bg-gradient-to-br ${cat.color} flex items-center justify-center mb-1 md:mb-2 shadow-lg`}>
-                      <cat.icon className="w-3 h-3 md:w-4 md:h-4 text-white" />
+          <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
+            {showcaseCollections.map((cat, idx) => {
+              const spanClass =
+                idx < 2 ? "md:col-span-3" : "md:col-span-2";
+              const aspectClass =
+                idx < 2 ? "aspect-[16/10]" : "aspect-[4/3]";
+              return (
+                <Link
+                  key={cat.name}
+                  href={`/products?category=${encodeURIComponent(cat.categoryQuery)}`}
+                  className={`group block ${spanClass}`}
+                >
+                  <div className="bg-[var(--bg)] rounded-xl border border-[var(--border)] hover:border-[var(--border-strong)] transition-colors duration-150 overflow-hidden">
+                    <div
+                      className={`relative ${aspectClass} bg-[var(--surface-raised)] overflow-hidden`}
+                    >
+                      <Image
+                        src={cat.image}
+                        alt={cat.name}
+                        fill
+                        sizes={
+                          idx < 2
+                            ? "(max-width: 768px) 100vw, 50vw"
+                            : "(max-width: 768px) 100vw, 33vw"
+                        }
+                        className="object-cover"
+                      />
                     </div>
-                    <h3 className="text-sm md:text-base font-bold text-white">{cat.name}</h3>
-                    <p className="text-[10px] md:text-xs text-white/60">{cat.count} Products</p>
+                    <div className="p-4 flex items-center justify-between gap-4">
+                      <div>
+                        <h3 className="text-base font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors duration-150">
+                          {cat.name}
+                        </h3>
+                        <p className="text-xs text-[var(--ink-secondary)] mt-0.5">
+                          {cat.note}
+                        </p>
+                      </div>
+                      <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums shrink-0">
+                        {cat.count} products
+                      </span>
+                    </div>
                   </div>
-
-                  <div className="absolute top-2 right-2 md:top-3 md:right-3 w-6 h-6 md:w-8 md:h-8 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                    <ArrowRight className="w-3 h-3 md:w-4 md:h-4 text-white" />
-                  </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
-
-          <Link href="/products" className="md:hidden flex items-center justify-center gap-2 mt-4 text-amber-600 font-medium text-sm">
-            View All
-            <ArrowRight className="w-4 h-4" />
-          </Link>
         </div>
       </section>
 
       {/* FEATURED PRODUCTS */}
-      <section className="py-10 md:py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex items-center justify-between mb-6 md:mb-8">
+      <section className="py-16 lg:py-20 px-6 lg:px-8 border-b border-[var(--border)]">
+        <div className="max-w-[1440px] mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 rounded-full mb-2">
-                <TrendingUp className="w-3 h-3 text-amber-600" />
-                <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Trending</span>
-              </div>
-              <h2 className="text-xl md:text-2xl font-bold text-gray-900">Featured Products</h2>
+              <p className="text-xs font-medium text-[var(--accent)] mb-2">
+                Catalog highlights
+              </p>
+              <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[var(--ink)] leading-[1.15]">
+                Featured pieces
+              </h2>
             </div>
-            <Link 
-              href="/products" 
-              className="hidden md:flex items-center gap-2 text-amber-600 hover:text-amber-700 font-semibold transition-colors text-sm"
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--ink)] hover:text-[var(--accent)] transition-colors duration-150"
             >
-              View All
-              <ChevronRight className="w-4 h-4" />
+              Explore all products
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {featuredProducts.map((product, i) => (
               <ProductCard key={product.id} product={product} index={i} />
             ))}
           </div>
-
-          <div className="flex justify-center mt-8">
-            <Link 
-              href="/products" 
-              className="inline-flex items-center gap-2 px-6 md:px-8 py-3 md:py-4 bg-gray-900 text-white font-semibold rounded-full hover:bg-gray-800 transition-colors text-sm"
-            >
-              Explore All Products
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
         </div>
       </section>
 
-      {/* FEATURES */}
-      <section className="py-10 md:py-12 px-4 sm:px-6 lg:px-8 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-6 md:mb-8">
-            <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">Why Choose Us</h2>
-            <p className="text-sm text-gray-500 max-w-xl mx-auto">Committed to delivering exceptional value and service with every purchase.</p>
+      {/* CRAFT & SERVICE STANDARDS */}
+      <section className="py-16 lg:py-20 px-6 lg:px-8 bg-[var(--surface)] border-b border-[var(--border)]">
+        <div className="max-w-[1440px] mx-auto grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="lg:col-span-5">
+            <p className="text-xs font-medium text-[var(--accent)] mb-2">
+              Service & craft
+            </p>
+            <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[var(--ink)] leading-[1.15] mb-3">
+              Why choose SS Furniture
+            </h2>
+            <p className="text-sm text-[var(--ink-secondary)] leading-relaxed max-w-md">
+              Every piece ships with white-glove placement, straightforward returns, and long-term structural coverage.
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {features.map((feature) => (
-              <div key={feature.title} className="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-6 hover:bg-white hover:shadow-lg transition-all duration-300">
-                <div className={`w-10 h-10 md:w-12 md:h-12 rounded-xl ${feature.color} flex items-center justify-center mb-3`}>
-                  <feature.icon className="w-5 h-5 md:w-6 md:h-6" />
+          <div className="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+            {features.map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <div
+                  key={feature.title}
+                  className="bg-[var(--bg)] rounded-xl p-5 border border-[var(--border)]"
+                >
+                  <Icon
+                    className="w-4 h-4 text-[var(--ink-secondary)] mb-3"
+                    strokeWidth={1.5}
+                  />
+                  <h3 className="text-base font-medium text-[var(--ink)] mb-1">
+                    {feature.title}
+                  </h3>
+                  <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                    {feature.desc}
+                  </p>
                 </div>
-                <h3 className="text-sm md:text-base font-bold text-gray-900 mb-0.5">{feature.title}</h3>
-                <p className="text-xs md:text-sm text-gray-500">{feature.desc}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
 
       {/* TESTIMONIALS */}
-      <section className="py-10 md:py-12 px-4 sm:px-6 lg:px-8 bg-gray-50">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-6 md:mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 rounded-full mb-2">
-              <Star className="w-3 h-3 text-amber-600" />
-              <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Reviews</span>
-            </div>
-            <h2 className="text-xl md:text-2xl font-bold text-gray-900">What Customers Say</h2>
+      <section className="py-16 lg:py-20 px-6 lg:px-8 border-b border-[var(--border)]">
+        <div className="max-w-[1440px] mx-auto">
+          <div className="max-w-xl mb-10">
+            <p className="text-xs font-medium text-[var(--accent)] mb-2">
+              Reviews
+            </p>
+            <h2 className="font-serif text-2xl sm:text-3xl font-medium text-[var(--ink)] leading-[1.15]">
+              What customers say
+            </h2>
           </div>
 
-          <div className="relative">
-            <div className="absolute -top-2 -left-2 text-6xl md:text-8xl text-amber-200 opacity-50">
-              <Quote className="w-12 h-12 md:w-16 md:h-16" />
-            </div>
-            
-            <div className="bg-white rounded-2xl md:rounded-3xl p-6 md:p-10 shadow-lg border border-gray-100 relative">
-              <div className="flex gap-1 mb-4 md:mb-6">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 md:w-5 md:h-5 text-amber-400 fill-amber-400" />
-                ))}
-              </div>
-              
-              <p className="text-base md:text-lg text-gray-700 leading-relaxed mb-6 md:mb-8 italic">
-                &quot;{testimonials[currentTestimonial].text}&quot;
-              </p>
-              
-              <div className="flex items-center gap-3 md:gap-4">
-                <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-br from-amber-400 to-amber-500 rounded-full flex items-center justify-center text-white font-bold text-sm md:text-base">
-                  {testimonials[currentTestimonial].avatar}
-                </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {testimonials.map((item) => (
+              <div
+                key={item.name}
+                className="bg-[var(--surface)] rounded-xl p-6 border border-[var(--border)] flex flex-col justify-between"
+              >
                 <div>
-                  <p className="font-bold text-gray-900 text-sm md:text-base">{testimonials[currentTestimonial].name}</p>
-                  <p className="text-xs md:text-sm text-gray-500">{testimonials[currentTestimonial].role}</p>
+                  <div className="flex items-center gap-1 mb-4">
+                    {[...Array(item.rating)].map((_, i) => (
+                      <Star
+                        key={i}
+                        className="w-3.5 h-3.5 text-[var(--accent)] fill-[var(--accent)]"
+                        strokeWidth={1.5}
+                      />
+                    ))}
+                  </div>
+                  <p className="text-sm text-[var(--ink-secondary)] leading-relaxed mb-6">
+                    {item.text}
+                  </p>
                 </div>
-              </div>
-            </div>
 
-            <div className="flex justify-center gap-2 mt-4">
-              {testimonials.map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => setCurrentTestimonial(i)}
-                  className={`w-1.5 h-1.5 md:w-2 md:h-2 rounded-full transition-all ${currentTestimonial === i ? 'bg-amber-500 w-4 md:w-6' : 'bg-gray-300 hover:bg-gray-400'}`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SHOWROOM */}
-      <section className="py-10 md:py-12 px-4 sm:px-6 lg:px-8 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-6 md:mb-8">
-            <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-50 rounded-full mb-2">
-              <MapPin className="w-3 h-3 text-amber-600" />
-              <span className="text-xs font-semibold text-amber-700 uppercase tracking-wider">Location</span>
-            </div>
-            <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">Visit Our Showroom</h2>
-            <p className="text-sm text-gray-500">Experience our furniture in person at our Vijayawada showroom.</p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
-            {[
-              { icon: MapPin, title: "Address", lines: [siteConfig.address.street, `${siteConfig.address.city}, ${siteConfig.address.region}`] },
-              { icon: Phone, title: "Phone", lines: [siteConfig.contact.phone] },
-              { icon: Mail, title: "Email", lines: [siteConfig.contact.email] },
-              { icon: Clock, title: "Hours", lines: ["Mon-Sat: 10AM - 8PM", "Sunday: 11AM - 6PM"] },
-            ].map((item) => (
-              <div key={item.title} className="bg-gray-50 rounded-xl md:rounded-2xl p-4 md:p-6 hover:bg-amber-50 transition-colors group">
-                <div className="w-8 h-8 md:w-10 md:h-10 bg-amber-100 rounded-lg md:rounded-xl flex items-center justify-center mb-3 group-hover:bg-amber-200 transition-colors">
-                  <item.icon className="w-4 h-4 md:w-5 md:h-5 text-amber-600" />
+                <div className="flex items-center gap-3 pt-4 border-t border-[var(--border)]">
+                  <div className="w-9 h-9 rounded-lg bg-[var(--surface-raised)] border border-[var(--border)] flex items-center justify-center font-mono text-xs font-medium text-[var(--ink)] shrink-0">
+                    {item.initials}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-[var(--ink)]">
+                      {item.name}
+                    </p>
+                    <p className="text-xs text-[var(--ink-muted)]">
+                      {item.role}
+                    </p>
+                  </div>
                 </div>
-                <h3 className="font-bold text-gray-900 mb-1 text-sm md:text-base">{item.title}</h3>
-                {item.lines.map((line, j) => (
-                  <p key={j} className="text-xs md:text-sm text-gray-500">{line}</p>
-                ))}
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA SECTION */}
-      <section className="py-10 md:py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="relative rounded-2xl md:rounded-3xl overflow-hidden">
-            <div className="absolute inset-0">
-              <Image 
-                src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1920&q=80" 
-                alt="" 
-                fill 
-                className="object-cover" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-r from-gray-900/95 via-gray-900/90 to-gray-900/80" />
+      {/* SHOWROOM & FIRST-ORDER OFFER */}
+      <section className="py-16 lg:py-20 px-6 lg:px-8 bg-[var(--surface)]">
+        <div className="max-w-[1440px] mx-auto grid lg:grid-cols-12 gap-8 items-stretch">
+          <div className="lg:col-span-7 relative rounded-2xl overflow-hidden bg-[var(--surface-dark)] text-[var(--ink-on-dark)] border border-[var(--border)] p-8 lg:p-10 flex flex-col justify-between gap-8">
+            <div className="max-w-lg">
+              <p className="font-mono text-xs text-[var(--ink-on-dark-muted)] mb-3">
+                First order · Code WELCOME10
+              </p>
+              <h2 className="font-serif text-3xl lg:text-4xl font-medium text-[var(--ink-on-dark)] leading-[1.12] mb-3">
+                Get 10% off your first order
+              </h2>
+              <p className="text-sm text-[var(--ink-on-dark-muted)] leading-relaxed">
+                Apply <span className="font-mono text-[var(--ink-on-dark)]">WELCOME10</span> at checkout, or visit our Vijayawada showroom to inspect wood finishes and upholstery swatches in person.
+              </p>
             </div>
-            
-            <div className="relative z-10 px-6 md:px-10 lg:px-16 py-10 md:py-14 lg:py-16 flex flex-col lg:flex-row items-center justify-between gap-6 md:gap-8">
-              <div className="text-center lg:text-left max-w-xl">
-                <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500/20 rounded-full mb-3">
-                  <Timer className="w-4 h-4 text-amber-400" />
-                  <span className="text-sm font-semibold text-amber-400">Limited Time</span>
-                </div>
-                <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-2">
-                  Get 10% Off Your First Order
-                </h2>
-                <p className="text-gray-300 text-sm md:text-base">
-                  Use code <span className="font-bold text-amber-400">WELCOME10</span> at checkout.
+
+            <div className="grid grid-cols-3 gap-4 py-5 border-y border-[var(--border-dark)]">
+              <div>
+                <p className="font-mono text-base font-medium text-[var(--ink-on-dark)] tabular-nums">
+                  10% off
+                </p>
+                <p className="text-xs text-[var(--ink-on-dark-muted)] mt-1">
+                  First online order
                 </p>
               </div>
-              <div className="flex flex-col sm:flex-row gap-3 md:gap-4 shrink-0">
-                <Link 
-                  href="/products" 
-                  className="inline-flex items-center justify-center gap-2 px-6 md:px-8 py-3 md:py-4 bg-amber-500 text-gray-900 font-bold rounded-full hover:bg-amber-400 transition-colors text-sm"
-                >
-                  Shop Now
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link 
-                  href="/contact" 
-                  className="inline-flex items-center justify-center gap-2 px-6 md:px-8 py-3 md:py-4 bg-white/10 backdrop-blur text-white font-semibold rounded-full border border-white/20 hover:bg-white hover:text-gray-900 transition-all text-sm"
-                >
-                  Book Visit
-                </Link>
+              <div>
+                <p className="font-mono text-base font-medium text-[var(--ink-on-dark)] tabular-nums">
+                  ₹15,000+
+                </p>
+                <p className="text-xs text-[var(--ink-on-dark-muted)] mt-1">
+                  Complimentary delivery
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-base font-medium text-[var(--ink-on-dark)] tabular-nums">
+                  10 years
+                </p>
+                <p className="text-xs text-[var(--ink-on-dark-muted)] mt-1">
+                  Structural warranty
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                href="/products"
+                className="h-11 px-5 inline-flex items-center gap-2 rounded-lg bg-[var(--ink-on-dark)] text-[var(--surface-dark)] text-sm font-medium hover:opacity-90 transition-opacity duration-150"
+              >
+                Shop now
+                <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+              </Link>
+              <Link
+                href="/contact"
+                className="h-11 px-5 inline-flex items-center rounded-lg border border-[var(--border-dark)] bg-[var(--surface-dark-raised)] text-sm font-medium text-[var(--ink-on-dark)] hover:border-white/25 transition-colors duration-150"
+              >
+                Book showroom visit
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 bg-[var(--bg)] rounded-2xl border border-[var(--border)] p-6 lg:p-8 flex flex-col justify-between">
+            <div>
+              <p className="text-xs font-medium text-[var(--accent)] mb-2">
+                Showroom
+              </p>
+              <h3 className="font-serif text-2xl font-medium text-[var(--ink)] mb-6">
+                Visit us in Vijayawada
+              </h3>
+            </div>
+
+            <div className="divide-y divide-[var(--border)]">
+              <div className="py-3.5 flex items-start gap-3">
+                <MapPin
+                  className="w-4 h-4 text-[var(--ink-muted)] mt-0.5 shrink-0"
+                  strokeWidth={1.5}
+                />
+                <div>
+                  <p className="text-xs text-[var(--ink-muted)]">Address</p>
+                  <p className="text-sm text-[var(--ink)] mt-0.5">
+                    {siteConfig.address.street}, {siteConfig.address.city},{" "}
+                    {siteConfig.address.region}
+                  </p>
+                </div>
+              </div>
+              <div className="py-3.5 flex items-start gap-3">
+                <Phone
+                  className="w-4 h-4 text-[var(--ink-muted)] mt-0.5 shrink-0"
+                  strokeWidth={1.5}
+                />
+                <div>
+                  <p className="text-xs text-[var(--ink-muted)]">Phone</p>
+                  <p className="font-mono text-sm text-[var(--ink)] tabular-nums mt-0.5">
+                    {siteConfig.contact.phone}
+                  </p>
+                </div>
+              </div>
+              <div className="py-3.5 flex items-start gap-3">
+                <Mail
+                  className="w-4 h-4 text-[var(--ink-muted)] mt-0.5 shrink-0"
+                  strokeWidth={1.5}
+                />
+                <div>
+                  <p className="text-xs text-[var(--ink-muted)]">Email</p>
+                  <p className="text-sm text-[var(--ink)] mt-0.5">
+                    {siteConfig.contact.email}
+                  </p>
+                </div>
+              </div>
+              <div className="pt-3.5 flex items-start gap-3">
+                <Clock
+                  className="w-4 h-4 text-[var(--ink-muted)] mt-0.5 shrink-0"
+                  strokeWidth={1.5}
+                />
+                <div>
+                  <p className="text-xs text-[var(--ink-muted)]">Hours</p>
+                  <p className="text-sm text-[var(--ink)] mt-0.5">
+                    Mon–Sat: 10:00 AM – 8:00 PM · Sun: 11:00 AM – 6:00 PM
+                  </p>
+                </div>
               </div>
             </div>
           </div>

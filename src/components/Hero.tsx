@@ -1,108 +1,53 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
-
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-      delayChildren: 0.3,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 30 },
-  visible: {
-    opacity: 1,
-    y: 0,
-  },
-};
+import Image from "next/image";
+import { ArrowRight } from "lucide-react";
 
 export default function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-[#FAFAFA] via-white to-[#F5F5F0]">
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute -top-40 -right-40 w-[600px] h-[600px] rounded-full bg-[#C9A96E]/10 blur-3xl" />
-        <div className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full bg-[#1A1A1A]/5 blur-3xl" />
+    <section className="py-16 lg:py-24 px-6 lg:px-8 border-b border-[var(--border)] bg-[var(--bg)]">
+      <div className="max-w-[1440px] mx-auto grid lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        <div className="lg:col-span-5 space-y-6">
+          <p className="text-xs font-medium text-[var(--accent)]">
+            Vijayawada Showroom · MG Road
+          </p>
+          <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-medium text-[var(--ink)] leading-[1.06] tracking-[-0.025em]">
+            Furniture built in walnut, leather, and honest joinery
+          </h1>
+          <p className="text-base text-[var(--ink-secondary)] leading-relaxed max-w-md">
+            Sofas, dining tables, seating, and lighting proportioned for daily living and lasting comfort.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-2">
+            <Link
+              href="/products"
+              className="h-11 px-5 inline-flex items-center gap-2 rounded-lg bg-[var(--ink)] text-[var(--surface)] text-sm font-medium hover:bg-[var(--ink)]/90 transition-colors duration-150"
+            >
+              Browse catalog
+              <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
+            </Link>
+            <Link
+              href="/contact"
+              className="h-11 px-5 inline-flex items-center rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-raised)] transition-colors duration-150"
+            >
+              Visit showroom
+            </Link>
+          </div>
+        </div>
+
+        <div className="lg:col-span-7">
+          <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-[var(--border)] bg-[var(--surface-raised)]">
+            <Image
+              src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?w=1600&q=85"
+              alt="Milano Leather Sofa in natural showroom light"
+              fill
+              priority
+              sizes="(max-width: 1024px) 100vw, 58vw"
+              className="object-cover"
+            />
+          </div>
+        </div>
       </div>
-
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="relative z-10 max-w-5xl mx-auto px-6 text-center"
-      >
-        <motion.div 
-          variants={itemVariants} 
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="mb-6"
-        >
-          <span className="inline-block px-4 py-1.5 text-xs font-medium uppercase tracking-widest text-[#C9A96E] bg-[#C9A96E]/10 rounded-full">
-            Premium Furniture Collection
-          </span>
-        </motion.div>
-
-        <motion.h1 
-          variants={itemVariants} 
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="mb-6"
-        >
-          <span className="block font-serif text-5xl md:text-7xl lg:text-8xl font-bold text-[#1A1A1A] leading-tight">
-            Elevate Your
-          </span>
-          <span className="block font-serif text-5xl md:text-7xl lg:text-8xl font-bold text-[#1A1A1A] leading-tight mt-2">
-            Living <span className="text-[#C9A96E]">Space</span>
-          </span>
-        </motion.h1>
-
-        <motion.p
-          variants={itemVariants}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="max-w-2xl mx-auto text-lg md:text-xl text-[#6B6B6B] mb-10 leading-relaxed"
-        >
-          Discover meticulously crafted furniture that transforms your home into a
-          sanctuary of style and comfort. Where timeless design meets exceptional quality.
-        </motion.p>
-
-        <motion.div
-          variants={itemVariants}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4"
-        >
-          <Link
-            href="/products"
-            className="group relative px-8 py-4 bg-gradient-to-r from-gray-900 to-gray-800 text-white font-semibold rounded-full overflow-hidden transition-all duration-300 hover:shadow-2xl hover:shadow-gray-900/30 hover:-translate-y-0.5"
-          >
-            <span className="relative z-10">Explore Collection</span>
-            <div className="absolute inset-0 bg-gradient-to-r from-gray-800 to-gray-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-          </Link>
-          <Link
-            href="/about"
-            className="group px-8 py-4 bg-white text-gray-900 font-medium border-2 border-gray-200 rounded-full hover:border-gray-900 transition-all duration-300 hover:shadow-lg"
-          >
-            Our Story
-          </Link>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.5, duration: 1 }}
-          className="mt-20"
-        >
-          <motion.div
-            animate={{ y: [0, 10, 0] }}
-            transition={{ repeat: Infinity, duration: 2, ease: "easeInOut" }}
-          >
-            <ChevronDown className="w-6 h-6 mx-auto text-[#6B6B6B]" />
-          </motion.div>
-        </motion.div>
-      </motion.div>
     </section>
   );
 }
